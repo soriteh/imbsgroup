@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ASSET_BUCKET } from '../supabase-config.js';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ASSET_BUCKET } from './supabase-config.js';
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s);
 const loginView=$('#loginView'),recoveryView=$('#recoveryView'),appView=$('#appView'),loginMessage=$('#loginMessage');
