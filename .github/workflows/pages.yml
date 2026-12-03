@@ -32,3 +32,5 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Redeploy after clearing the previous website.
