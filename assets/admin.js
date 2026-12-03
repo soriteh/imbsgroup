@@ -8,13 +8,27 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hi
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 async function requireAdmin(session){const {data,error}=await db.from('imbs_admins').select('role,active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.active){await db.auth.signOut();throw new Error('Ce compte ne dispose pas des droits administrateur.')}return data}
 async function showApp(session){await requireAdmin(session);loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;lucide.createIcons();await refreshAll()}
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();loginMessage.textContent='Connexion…';const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error){loginMessage.textContent=error.message;return}try{await showApp(data.session)}catch(err){loginMessage.textContent=err.message}});
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();loginMessage.textContent='Connexion…';const f=new FormData(e.currentTarget);const {error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error){loginMessage.textContent=error.message;return}loginMessage.textContent='Connexion réussie…';});
 $('#resetPassword').addEventListener('click',async()=>{const email=$('#loginForm').elements.email.value.trim();if(!email){loginMessage.textContent='Saisissez votre adresse e-mail.';return}const button=$('#resetPassword');button.disabled=true;loginMessage.textContent='Envoi de la demande…';const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:ADMIN_REDIRECT_URL});button.disabled=false;loginMessage.textContent=error?'Impossible d’envoyer le lien : '+error.message:'Si ce compte existe, un e-mail de réinitialisation a été envoyé. Vérifiez votre boîte de réception et vos courriers indésirables.'});
 $('#backToLogin').addEventListener('click',()=>{recoveryView.classList.add('hidden-view');loginView.classList.remove('hidden-view');$('#recoveryMessage').textContent=''});
 $('#recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,password=f.elements.password.value,confirmation=f.elements.confirmPassword.value,msg=$('#recoveryMessage');if(password.length<12){msg.textContent='Le mot de passe doit contenir au moins 12 caractères.';return}if(password!==confirmation){msg.textContent='Les deux mots de passe ne correspondent pas.';return}const button=f.querySelector('button[type="submit"]');button.disabled=true;msg.textContent='Mise à jour du mot de passe…';const {error}=await db.auth.updateUser({password});button.disabled=false;if(error){msg.textContent='Échec de la mise à jour : '+error.message;return}await db.auth.signOut();history.replaceState(null,'',location.pathname+location.search);recoveryView.classList.add('hidden-view');loginView.classList.remove('hidden-view');f.reset();loginMessage.textContent='Votre mot de passe a été modifié. Vous pouvez vous connecter.';});
 async function logout(){await db.auth.signOut();appView.classList.add('hidden-view');loginView.classList.remove('hidden-view')}
 $('#logoutBtn').onclick=logout;$('#settingsLogout').onclick=logout;
-db.auth.onAuthStateChange(async(event,session)=>{if(event==='PASSWORD_RECOVERY'&&session){loginView.classList.add('hidden-view');appView.classList.add('hidden-view');recoveryView.classList.remove('hidden-view');return}if(session&&appView.classList.contains('hidden-view')){try{await showApp(session)}catch(e){loginMessage.textContent=e.message}}});
+let activeAdminUserId=null;let adminSessionLoading=false;
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'&&session){loginView.classList.add('hidden-view');appView.classList.add('hidden-view');recoveryView.classList.remove('hidden-view');return}
+ if(event==='SIGNED_OUT'){activeAdminUserId=null;adminSessionLoading=false;appView.classList.add('hidden-view');loginView.classList.remove('hidden-view');return}
+ if(!session)return;
+ const userId=session.user.id;
+ if(activeAdminUserId===userId||adminSessionLoading)return;
+ adminSessionLoading=true;
+ // Les requêtes Supabase sont lancées hors du callback auth pour éviter un blocage au rechargement.
+ queueMicrotask(async()=>{
+  try{await showApp(session);activeAdminUserId=userId}
+  catch(e){loginMessage.textContent=e.message}
+  finally{adminSessionLoading=false}
+ });
+});
 function navigate(view){document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));$('#view-'+view).classList.remove('hidden-view');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres'})[view]||view}
 document.querySelectorAll('.navitem').forEach(b=>b.onclick=()=>navigate(b.dataset.view));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
