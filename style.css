@@ -75,3 +75,79 @@ body{background:#fbfaf7;color:var(--ink);font-size:15px}::selection{background:#
  .approach-layout{padding-top:32px}
  .faq-layout{padding-top:32px}
 }
+
+
+/* IMBS GROUP — identité premium alignée sur le logo */
+:root{
+  --navy:#061a35;
+  --blue:#06458e;
+  --gold:#9fb5cf;
+  --gold2:#d8e3ef;
+  --ink:#14263b;
+  --muted:#68788b;
+  --line:#dfe6ee;
+  --soft:#f3f6fa;
+}
+::selection{background:#06458e;color:#fff}
+.utility-bar{background:#041329}
+.status-dot{background:#5b9be0;box-shadow:0 0 0 4px #5b9be022}
+.site-header{background:rgba(255,255,255,.97);border-bottom-color:#e2e9f1}
+.brand-mark{background:#fff;border:1px solid #e8edf3;box-shadow:0 5px 18px #092b5010}
+.brand-name b{color:#06458e}
+.brand-name small{color:#78889a}
+.nav-contact{background:#06458e}
+.nav-contact:hover{background:#0b5ab0}
+.main-nav>a:not(.nav-contact):after{background:#06458e}
+.hero{background:#061a35}
+.hero-glow-one{background:radial-gradient(circle,rgba(22,91,160,.46),transparent 69%)}
+.hero-glow-two{background:radial-gradient(circle,rgba(6,69,142,.22),transparent 70%)}
+.hero h1 em{color:#9fc5ee}
+.eyebrow-line{background:#4c91d4}
+.button-gold{background:#fff;color:#06458e;border:1px solid #fff}
+.button-gold:hover{background:#eaf2fb;color:#04366f}
+.button-outline:hover{background:#fff;color:#06458e}
+.proof-number{color:#9fc5ee}
+.hero-bottom a{color:#a9c9ec}
+.caption-kicker{color:#b8d6f5}
+.caption-rule{background:#75a9df}
+.photo-index i{background:#8bb8e7}
+.note-icon{background:#eaf2fb;color:#06458e}
+.section-index{color:#06458e}
+.intro-heading h2 span,.expertise-heading h2 span,.approach-heading h2 span{color:#06458e}
+.inline-link{color:#06458e;border-color:#a9c4e1}
+.metric strong{color:#06458e}
+.metric-statement{background:#edf3fa}
+.metric-statement b{color:#06458e}
+.expertise{background:#f1f5f9}
+.expertise-grid{background:#dce5ef;border-color:#dce5ef}
+.card-symbol{color:#06458e;border-color:#d9e5f1;background:#f8fbff}
+.expertise-card>a{color:#06458e}
+.expertise-card-featured{background:#0a315d}
+.expertise-card-featured:hover{background:#0d427c}
+.expertise-card-featured .card-symbol{color:#b9d6f4;border-color:#ffffff45;background:#ffffff0d}
+.statement-band{background:#08284b}
+.statement-layout h2 span{color:#a9c9ec}
+.band-kicker,.band-mark{color:#9fc5ee}
+.band-side a{color:#b8d6f5}
+.step-number,.step-arrow{color:#06458e}
+.faq-intro h2 span{color:#06458e}
+.faq-item summary span{color:#06458e}
+.faq-item[open] summary span{background:#06458e}
+.contact-main{background:radial-gradient(circle at 0 100%,#16518a88,transparent 58%),#061a35}
+.contact-main .eyebrow-line{background:#75a9df}
+.contact-main .button-gold{background:#fff;color:#06458e}
+.contact-signature{color:#b8c8d9}
+.contact-details{background:#f0f4f8}
+.quote-form{background:#fff;border-color:#dce5ef}
+.quote-form input:focus,.quote-form select:focus,.quote-form textarea:focus{border-color:#06458e;box-shadow:0 0 0 3px #06458e18}
+.button-navy{background:#06458e}
+.button-navy:hover{background:#0b5ab0}
+.detail-label{color:#647d98}
+.detail-link{color:#06458e}
+.site-footer{background:#041329}
+.footer-top>p span{color:#9fc5ee}
+.whatsapp-float{box-shadow:0 12px 30px #06132144}
+@media(min-width:761px){
+ .hero-image-frame{box-shadow:0 28px 80px #0005}
+ .expertise-card:hover{box-shadow:0 22px 45px #06458e16}
+}
