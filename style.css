@@ -163,3 +163,54 @@ body{font-family:"DM Sans",sans-serif;color:var(--imbs-ink);-webkit-font-smoothi
 .method-quote-link span{font-size:16px}
 @media(max-width:1050px){.contact-layout{grid-template-columns:.8fr 1.2fr}.contact-panel{padding:70px 35px}.contact-content{padding:70px 30px}.contact-method{padding:18px 16px}}
 @media(max-width:760px){.contact-layout{grid-template-columns:1fr}.contact-panel{min-height:620px;padding:65px 7%}.contact-kicker{margin-top:70px}.contact-panel-footer{margin-top:65px}.contact-content{padding:60px 7%}.contact-content-heading{margin-bottom:25px}.contact-methods{grid-template-columns:1fr}.contact-method{min-height:0;padding:22px}.contact-method p a{width:auto}.contact-panel h2{font-size:48px}}
+
+
+/* Refonte des espacements — rythme plus compact et cohérent */
+:root{--section-space:76px}
+.section{padding:var(--section-space) 10%}
+.intro-grid{margin-top:28px}
+.stats{margin-top:44px;padding-top:22px}
+.section-heading{margin:28px 0 32px}
+.activity-grid{gap:14px}
+.activity-card{min-height:218px;padding:24px 22px 36px}
+.activity-icon{margin-bottom:18px}
+.visual-band{padding:68px 10%;gap:5%}
+.commit-grid{margin-top:30px}
+.commit-item{padding:20px 0}
+.contact-layout{min-height:620px}
+.contact-panel{padding-top:65px;padding-bottom:65px}
+.contact-kicker{margin-top:58px}
+.contact-panel-footer{margin-top:58px}
+.contact-content{padding-top:58px;padding-bottom:58px}
+.contact-content-heading{margin-bottom:22px}
+.contact-methods{gap:10px}
+.contact-method{min-height:195px;padding:18px}
+.method-top{margin-bottom:13px}
+.footer{padding:24px 10%}
+@media(max-width:1000px){
+  :root{--section-space:62px}
+  .section{padding-left:7%;padding-right:7%}
+  .visual-band{padding:58px 7%}
+  .contact-layout{min-height:0}
+}
+@media(max-width:700px){
+  :root{--section-space:48px}
+  .section{padding:48px 7%}
+  .intro-grid{margin-top:22px;gap:18px}
+  .stats{margin-top:30px;padding-top:18px}
+  .section-heading{margin:22px 0 25px}
+  .activity-grid{gap:10px}
+  .activity-card{min-height:0;padding:21px 20px 38px}
+  .activity-icon{margin-bottom:14px}
+  .visual-band{padding:48px 7%;gap:22px}
+  .commit-grid{margin-top:22px;gap:20px}
+  .commit-item{padding:17px 0}
+  .contact-panel{min-height:500px;padding:48px 7%}
+  .contact-kicker{margin-top:48px}
+  .contact-panel-footer{margin-top:45px}
+  .contact-content{padding:42px 7%}
+  .contact-content-heading{margin-bottom:18px}
+  .contact-methods{gap:9px}
+  .contact-method{padding:18px;min-height:0}
+  .footer{padding:20px 7%;gap:10px}
+}
