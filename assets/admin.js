@@ -169,7 +169,7 @@ async function loadLogs(){
 }
 
 /* Paramètres éditables et notes internes des devis */
-const settingsPanel='<div id="siteSettingsPanel" class="bg-white rounded-xl border p-5 mt-6"><h3 class="font-bold text-lg mb-2">Paramètres du site</h3><p class="text-sm text-slate-500 mb-4">Gérez les paramètres publics stockés dans Supabase. Les clés privées ne sont pas affichées.</p><form id="siteSettingForm" class="grid md:grid-cols-2 gap-3"><input class="field" name="setting_key" required placeholder="Clé, ex. contact.phone"><textarea class="field font-mono text-sm" name="setting_value" rows="3" required placeholder='Valeur JSON, ex. " +224 600 00 00 00'></textarea><button class="btn btn-primary md:col-span-2">Enregistrer le paramètre</button></form><div id="siteSettingsList" class="mt-5 space-y-2">Chargement…</div></div>';
+const settingsPanel='<div id="siteSettingsPanel" class="bg-white rounded-xl border p-5 mt-6"><h3 class="font-bold text-lg mb-2">Paramètres du site</h3><p class="text-sm text-slate-500 mb-4">Gérez les paramètres publics stockés dans Supabase. Les clés privées ne sont pas affichées.</p><form id="siteSettingForm" class="grid md:grid-cols-2 gap-3"><input class="field" name="setting_key" required placeholder="Clé, ex. contact.phone"><textarea class="field font-mono text-sm" name="setting_value" rows="3" required placeholder="Valeur JSON, ex. \"+224 600 00 00 00\""></textarea><button class="btn btn-primary md:col-span-2">Enregistrer le paramètre</button></form><div id="siteSettingsList" class="mt-5 space-y-2">Chargement…</div></div>';
 if(!$('#siteSettingsPanel'))$('#view-settings').insertAdjacentHTML('beforeend',settingsPanel);
 async function loadSiteSettings(){
  const box=$('#siteSettingsList');if(!box)return;
