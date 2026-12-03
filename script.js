@@ -37,4 +37,32 @@
     closeMenu();
   }
   window.addEventListener("pageshow", event => { if (event.persisted) closeMenu(); });
+  const quoteForm = document.getElementById("quote-form");
+  if (quoteForm) {
+    quoteForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!quoteForm.reportValidity()) return;
+      const values = new FormData(quoteForm);
+      const message = [
+        "Bonjour IMBS GROUP, je souhaite obtenir des informations / un devis.",
+        "",
+        "Nom : " + values.get("name"),
+        "Téléphone : " + values.get("phone"),
+        "Domaine : " + values.get("service"),
+        "Besoin : " + values.get("message")
+      ].join("\n");
+      const url = "https://wa.me/224629121249?text=" + encodeURIComponent(message);
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  document.querySelectorAll(".faq-item").forEach(item => {
+    item.addEventListener("toggle", () => {
+      if (!item.open) return;
+      document.querySelectorAll(".faq-item").forEach(other => {
+        if (other !== item) other.open = false;
+      });
+    });
+  });
+
 })();
