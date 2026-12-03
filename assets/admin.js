@@ -25,8 +25,36 @@ function editProject(p){const f=$('#projectForm');for(const k of ['id','title','
 async function deleteProject(id){if(!confirm('Supprimer cette réalisation ?'))return;const {error}=await db.from('site_projects').delete().eq('id',id);toast(error?error.message:'Réalisation supprimée');if(!error){loadProjects();refreshOverview()}}
 $('#cancelProject').onclick=()=>$('#projectForm').reset();
 $('#projectForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f);let imageUrl=fd.get('image_url')||null;const file=fd.get('image');if(file&&file.size){const path=Date.now()+'-'+slugify(file.name);const {error:upErr}=await db.storage.from(ASSET_BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(upErr){toast('Upload : '+upErr.message);return}imageUrl=db.storage.from(ASSET_BUCKET).getPublicUrl(path).data.publicUrl}const title=fd.get('title');const payload={title,slug:slugify(title)+'-'+Date.now().toString().slice(-5),category:fd.get('category'),description:fd.get('description'),location:fd.get('location'),image_url:imageUrl,published:f.elements.published.checked,featured:f.elements.featured.checked,updated_at:new Date().toISOString()};const id=fd.get('id');const result=id?await db.from('site_projects').update(payload).eq('id',id):await db.from('site_projects').insert(payload);if(result.error){toast(result.error.message);return}toast('Réalisation enregistrée');f.reset();f.elements.id.value='';await loadProjects();refreshOverview()});
-async function loadContent(){const {data,error}=await db.from('site_content').select('*').order('content_key');if(error){$('#contentList').textContent=error.message;return}$('#contentList').innerHTML=(data||[]).map(c=>'<button class="content-row w-full text-left border rounded p-3 hover:bg-slate-50" data-key="'+esc(c.content_key)+'"><b>'+esc(c.content_key)+'</b><span class="block text-xs text-slate-500 truncate">'+esc(JSON.stringify(c.content_value))+'</span></button>').join('')||'<p class="text-slate-500">Aucun contenu enregistré.</p>';document.querySelectorAll('.content-row').forEach(b=>b.onclick=()=>{const c=data.find(x=>x.content_key===b.dataset.key);$('#contentForm').elements.content_key.value=c.content_key;$('#contentForm').elements.content_value.value=JSON.stringify(c.content_value,null,2)})}
-$('#contentForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);let value;try{value=JSON.parse(f.get('content_value'))}catch{toast('JSON invalide');return}const {error}=await db.from('site_content').upsert({content_key:f.get('content_key'),content_value:value,updated_at:new Date().toISOString()},{onConflict:'content_key'});toast(error?error.message:'Contenu enregistré');if(!error)loadContent()});
+
+const contentFields=['hero_kicker','hero_title','hero_description','hero_primary','hero_secondary','domains_kicker','domains_title','domains_description','about_kicker','about_title','about_paragraph1','about_paragraph2','about_commitment','projects_kicker','projects_title','projects_description','cta_kicker','cta_title','contact_kicker','contact_title','contact_description','address','phones','emails','footer_slogan'];
+const contentDefaults={
+ hero_kicker:'IMBS GROUP SARL · CONAKRY, GUINÉE',hero_title:'Votre partenaire multi-services en Guinée.',hero_description:'De l’immobilier à la logistique, nous bâtissons l’avenir avec des solutions fiables, adaptées à vos besoins.',hero_primary:'Découvrir nos domaines',hero_secondary:'Parlons de votre projet',
+ domains_kicker:'Nos expertises',domains_title:'Des compétences multiples, un même engagement.',domains_description:'IMBS Group mobilise ses savoir-faire et ses ressources pour accompagner les particuliers, les entreprises et les organisations.',
+ about_kicker:'À propos d’IMBS Group',about_title:'Un groupe diversifié au service de vos ambitions.',about_paragraph1:'Basée à Hamdallaye, Conakry, IMBS Group SARL est une entreprise multiservices qui intervient dans plusieurs secteurs complémentaires. Notre organisation polyvalente nous permet de proposer des réponses coordonnées aux besoins des particuliers, des entreprises et des institutions.',about_paragraph2:'Notre approche repose sur l’écoute, la fiabilité et la recherche de qualité à chaque étape de nos interventions. Nous construisons des relations professionnelles durables en plaçant les besoins de nos clients au centre de nos priorités.',about_commitment:'La fiabilité au cœur de chaque mission.',
+ projects_kicker:'Nos réalisations',projects_title:'Des projets concrets, des engagements tenus.',projects_description:'Découvrez une sélection de projets publiés par notre équipe.',
+ cta_kicker:'Votre prochain projet',cta_title:'Construisons ensemble une solution adaptée à vos besoins.',
+ contact_kicker:'Contact',contact_title:'Parlons de votre projet.',contact_description:'Notre équipe est à votre écoute pour étudier votre demande et vous orienter vers la solution appropriée.',
+ address:'Hamdallaye, Conakry\nRépublique de Guinée',phones:'+224 629 12 12 49\n+224 626 97 92 75\n+224 622 27 66 42\n+224 620 47 91 50\n+224 626 51 64 62',emails:'contact@imbsgroup.com\nmorynabe2010@gmail.com\nmorynabe2010@yahoo.fr',footer_slogan:'Un partenaire. Des solutions multiples.'
+};
+async function loadContent(){
+ const form=$('#contentForm');if(!form)return;
+ $('#contentSaveState').textContent='Chargement…';
+ const {data,error}=await db.from('site_content').select('content_value').eq('content_key','homepage').maybeSingle();
+ if(error){$('#contentSaveState').textContent='Erreur de chargement';toast(error.message);return}
+ const values={...contentDefaults,...(data?.content_value||{})};
+ contentFields.forEach(k=>{if(form.elements[k])form.elements[k].value=values[k]??''});
+ $('#contentSaveState').textContent=data?'Contenu chargé':'Valeurs par défaut — pas encore enregistrées';
+}
+$('#contentForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ const payload={};contentFields.forEach(k=>{payload[k]=String(form.elements[k]?.value??'').trim()});
+ button.disabled=true;button.textContent='Enregistrement…';$('#contentSaveState').textContent='Enregistrement…';
+ const {error}=await db.from('site_content').upsert({content_key:'homepage',content_value:payload,updated_at:new Date().toISOString()},{onConflict:'content_key'});
+ button.disabled=false;button.textContent='Enregistrer les modifications';
+ if(error){$('#contentSaveState').textContent='Échec de l’enregistrement';toast(error.message);return}
+ $('#contentSaveState').textContent='Enregistré avec succès';toast('Les contenus du site ont été enregistrés.');
+});
+$('#reloadContent')?.addEventListener('click',loadContent);
 async function refreshAll(){await Promise.all([refreshOverview(),loadQuotes(),loadProjects(),loadContent()])}
 $('#refreshQuotes').onclick=loadQuotes;
 
