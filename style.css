@@ -87,3 +87,37 @@ body{font-family:"DM Sans",sans-serif;color:var(--imbs-ink);-webkit-font-smoothi
 @media(max-width:1000px){.hero-mark{right:5%;width:230px;height:230px;opacity:.32}.section{padding:90px 7%}.visual-band{padding:85px 7%}.topline{padding:0 7%}}
 @media(max-width:700px){.topline{height:29px;padding:0 5%;font-size:8px}.topline a{font-size:8px}.header{height:70px;padding:0 5%}.brand img{width:48px;height:48px}.nav{top:99px}.hero{min-height:680px;padding:75px 7% 105px}.hero h1{font-size:clamp(43px,11vw,57px);letter-spacing:-2.8px}.hero-mark{width:150px;height:150px;right:-25px;top:12%;opacity:.18}.hero-tags{gap:6px}.hero-tags span{font-size:9px;padding:7px 10px}.hero-bottom{font-size:7px;letter-spacing:1px}.section{padding:78px 7%}.intro:after{width:58px;height:58px;right:8%;top:85px}.intro-grid{gap:24px;margin-top:30px}.intro h2,.section-heading h2,.commit-grid h2,.contact h2{font-size:39px;letter-spacing:-2px}.stats{margin-top:42px;gap:15px}.stats div{width:100%;padding:0 0 13px;border-bottom:1px solid #e4e9f1}.stats div:last-child{border:0}.section-heading{margin:30px 0}.activity-grid{grid-template-columns:1fr;gap:13px}.activity-card{min-height:220px;padding:25px 23px 38px}.activity-card h3{font-size:17px}.visual-band{padding:78px 7%;gap:28px}.visual-copy h2{font-size:38px}.activity-summary{grid-template-columns:1fr 1fr;padding:14px;gap:8px}.activity-summary span:not(.summary-heading span){font-size:9px;padding:12px 9px;line-height:1.4}.summary-heading{align-items:flex-start;gap:8px;flex-direction:column}.commit-grid{gap:28px;margin-top:30px}.commit-grid h2{position:static}.commit-item{padding:22px 0}.contact{padding-top:78px;padding-bottom:78px}.contact-grid{gap:35px;margin-top:30px}.contact-intro h2{font-size:42px}.contact-details{border-left:0;border-top:1px solid #ffffff35;padding:28px 0 0}.footer{padding:25px 7%;grid-template-columns:1fr 1fr;gap:12px}.footer p{grid-column:1/-1}.footer>span{grid-column:1/-1}.back-top{grid-column:2;text-align:right}}
 @media(prefers-reduced-motion:reduce){.activity-card,.activity-card:before,.activity-icon,.activity-summary span,.stats div{transition:none}}
+
+/* Nouvelle section contact : composition éditoriale et cartes dédiées */
+.contact{padding:112px 10%;background:#f2f6fb;color:#112747;overflow:hidden}
+.contact:after{display:none}
+.contact-shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:.82fr 1.18fr;gap:8%;align-items:center}
+.contact-heading{position:relative;z-index:1}
+.contact-eyebrow{display:flex;align-items:center;gap:12px;color:#1458a4;font-size:10px;font-weight:800;letter-spacing:2.3px}
+.contact-eyebrow:before{content:"";width:30px;height:2px;background:#e7a13a}
+.contact-heading h2{margin:24px 0 20px;font:800 clamp(38px,4.5vw,60px)/1.1 Manrope;letter-spacing:-2.8px;color:#102747}
+.contact-heading h2 span{color:#1459ad}
+.contact-heading>p:not(.contact-eyebrow){max-width:430px;color:#66778e;font-size:14px;line-height:1.95}
+.contact-main-cta{display:inline-flex;align-items:center;gap:14px;margin-top:24px;padding:13px 20px 13px 13px;border-radius:7px;background:#0b438e;color:white;box-shadow:0 12px 28px #0b438e28;transition:transform .25s,box-shadow .25s}
+.contact-main-cta:hover{transform:translateY(-3px);box-shadow:0 17px 32px #0b438e38}
+.cta-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:5px;background:#ffffff1c;font-size:22px}
+.contact-main-cta strong,.contact-main-cta small{display:block}
+.contact-main-cta strong{font:700 12px Manrope}.contact-main-cta small{margin-top:4px;color:#c7d9ef;font-size:10px}
+.contact-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.contact-info-card{position:relative;min-height:215px;padding:24px 23px;border:1px solid #e3eaf3;border-radius:10px;background:#fff;box-shadow:0 8px 24px #183a6009;transition:transform .25s,box-shadow .25s}
+.contact-info-card:hover{transform:translateY(-5px);box-shadow:0 16px 32px #183a6015}
+.contact-card-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:#edf4fc;color:#0d4d99;font-size:22px;margin-bottom:18px}
+.contact-card-label{display:block;color:#7790ad;font-size:9px;font-weight:800;letter-spacing:1.7px}
+.contact-info-card h3{margin:8px 0 10px;font:800 17px Manrope;color:#112747}
+.contact-info-card p{margin:0;color:#66778e;font-size:12px;line-height:1.85}
+.contact-info-card p a{display:block;width:max-content;max-width:100%;color:#425873;line-height:1.9}
+.contact-info-card p a:hover{color:#0c56a8;text-decoration:underline}
+.phone-card,.email-card{min-height:245px}
+.quote-card{background:linear-gradient(135deg,#0a3471,#0c4c99);border-color:#0a3471;color:#fff}
+.quote-card .contact-card-label{color:#a9c9ef}
+.quote-card h3{color:#fff;font-size:20px;margin-top:16px}
+.quote-card p{color:#d0def0}
+.quote-link{display:inline-flex;align-items:center;gap:24px;margin-top:18px;padding-bottom:6px;border-bottom:1px solid #9dc2ef;color:#fff;font-size:11px;font-weight:800}
+.quote-link span{font-size:17px}
+@media(max-width:1000px){.contact{padding:90px 7%}.contact-shell{grid-template-columns:1fr;gap:38px}.contact-heading>p:not(.contact-eyebrow){max-width:650px}}
+@media(max-width:700px){.contact{padding:76px 7%}.contact-shell{gap:30px}.contact-heading h2{font-size:42px;letter-spacing:-2px}.contact-info-grid{grid-template-columns:1fr}.contact-info-card,.phone-card,.email-card{min-height:0;padding:23px}.contact-info-card p a{width:auto;overflow-wrap:anywhere}.contact-main-cta{width:100%;max-width:330px}.quote-card{min-height:205px}}
