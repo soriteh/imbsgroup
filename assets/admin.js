@@ -9,7 +9,23 @@ function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 async function requireAdmin(session){const {data,error}=await db.from('imbs_admins').select('role,active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.active){await db.auth.signOut();throw new Error('Ce compte ne dispose pas des droits administrateur.')}return data}
 async function showApp(session){await requireAdmin(session);loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;lucide.createIcons();await refreshAll()}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();loginMessage.textContent='Connexion…';const f=new FormData(e.currentTarget);const {error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error){loginMessage.textContent=error.message;return}loginMessage.textContent='Connexion réussie…';});
-$('#resetPassword').addEventListener('click',async()=>{const email=$('#loginForm').elements.email.value.trim();if(!email){loginMessage.textContent='Saisissez votre adresse e-mail.';return}const button=$('#resetPassword');button.disabled=true;loginMessage.textContent='Envoi de la demande…';const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:ADMIN_REDIRECT_URL});button.disabled=false;loginMessage.textContent=error?'Impossible d’envoyer le lien : '+error.message:'Si ce compte existe, un e-mail de réinitialisation a été envoyé. Vérifiez votre boîte de réception et vos courriers indésirables.'});
+$('#resetPassword').addEventListener('click',async(e)=>{
+ e.preventDefault();
+ const form=$('#loginForm'),email=form.elements.email.value.trim().toLowerCase(),button=$('#resetPassword');
+ loginMessage.classList.remove('text-red-600');loginMessage.classList.add('text-slate-600');
+ if(!email){loginMessage.textContent='Saisissez votre adresse e-mail avant de demander la réinitialisation.';form.elements.email.focus();return}
+ if(!form.elements.email.checkValidity()){loginMessage.textContent='Saisissez une adresse e-mail valide.';form.elements.email.focus();return}
+ button.disabled=true;button.textContent='Envoi en cours…';loginMessage.textContent='Envoi du lien de réinitialisation…';
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:ADMIN_REDIRECT_URL});
+  if(error)throw error;
+  loginMessage.textContent='Demande envoyée. Vérifiez la boîte de réception et les courriers indésirables de '+email+'. Le lien vous ramènera sur cette page pour choisir un nouveau mot de passe.';
+ }catch(error){
+  console.error('Erreur resetPasswordForEmail:',error);
+  loginMessage.classList.remove('text-slate-600');loginMessage.classList.add('text-red-600');
+  loginMessage.textContent='Échec de l’envoi du lien : '+(error.message||'erreur inconnue')+'. Vérifiez la configuration e-mail et les URL de redirection autorisées dans Supabase.';
+ }finally{button.disabled=false;button.textContent='Mot de passe oublié ?'}
+});
 $('#backToLogin').addEventListener('click',()=>{recoveryView.classList.add('hidden-view');loginView.classList.remove('hidden-view');$('#recoveryMessage').textContent=''});
 $('#recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,password=f.elements.password.value,confirmation=f.elements.confirmPassword.value,msg=$('#recoveryMessage');if(password.length<12){msg.textContent='Le mot de passe doit contenir au moins 12 caractères.';return}if(password!==confirmation){msg.textContent='Les deux mots de passe ne correspondent pas.';return}const button=f.querySelector('button[type="submit"]');button.disabled=true;msg.textContent='Mise à jour du mot de passe…';const {error}=await db.auth.updateUser({password});button.disabled=false;if(error){msg.textContent='Échec de la mise à jour : '+error.message;return}await db.auth.signOut();history.replaceState(null,'',location.pathname+location.search);recoveryView.classList.add('hidden-view');loginView.classList.remove('hidden-view');f.reset();loginMessage.textContent='Votre mot de passe a été modifié. Vous pouvez vous connecter.';});
 async function logout(){await db.auth.signOut();appView.classList.add('hidden-view');loginView.classList.remove('hidden-view')}
