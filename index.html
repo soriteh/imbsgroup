@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261203-rebuild-1">
+  <link rel="stylesheet" href="style.css?v=20261203-upgrade-2">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -106,11 +106,35 @@
       </div>
     </section>
 
+    <section class="faq-section section-pad" id="questions">
+      <div class="container">
+        <div class="section-top reveal"><span class="section-index">04 / INFORMATIONS PRATIQUES</span><span class="section-note">VOS QUESTIONS, NOS RÉPONSES</span></div>
+        <div class="faq-layout">
+          <div class="faq-intro reveal"><p class="eyebrow"><span class="eyebrow-line"></span> AVANT DE NOUS CONTACTER</p><h2>Comment pouvons-nous <span>vous aider ?</span></h2><p>Quelques repères pour préparer votre demande et faciliter notre premier échange.</p><a class="inline-link" href="#contact">Présenter mon projet <span>↗</span></a></div>
+          <div class="faq-list reveal">
+            <details class="faq-item"><summary>Quels sont les domaines d'intervention d'IMBS GROUP ? <span>+</span></summary><p>Le groupe intervient dans huit domaines : immobilier, construction, prestations de services, nettoyage, gardiennage, logistique, transport et fourniture des matériels.</p></details>
+            <details class="faq-item"><summary>Comment demander un devis ? <span>+</span></summary><p>Vous pouvez utiliser le formulaire de demande de devis sur cette page ou nous écrire directement sur WhatsApp ou par e-mail. Décrivez votre besoin pour nous permettre de mieux orienter votre demande.</p></details>
+            <details class="faq-item"><summary>Où se trouve IMBS GROUP ? <span>+</span></summary><p>Notre adresse de contact est située à Hamdallaye, Conakry, en République de Guinée.</p></details>
+            <details class="faq-item"><summary>Puis-je vous contacter pour plusieurs prestations ? <span>+</span></summary><p>Oui. Vous pouvez nous présenter plusieurs besoins dans un même message. Notre équipe pourra examiner les différents domaines concernés.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="contact-section" id="contact">
       <div class="container">
         <div class="contact-panel">
           <div class="contact-main reveal"><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> CONTACT & DEVIS</p><h2>Parlons de<br><em>votre projet.</em></h2><p>Expliquez-nous votre besoin. Notre équipe est disponible pour échanger avec vous et étudier votre demande.</p><a class="button button-gold" href="https://wa.me/224629121249" target="_blank" rel="noopener noreferrer">Nous écrire sur WhatsApp <span>↗</span></a><div class="contact-signature">IMBS GROUP SARL <span>·</span> UN PARTENAIRE. DES SOLUTIONS MULTIPLES.</div></div>
           <div class="contact-details reveal">
+            <form class="quote-form" id="quote-form">
+              <div class="form-heading"><span class="detail-label">DEMANDE DE DEVIS</span><h3>Décrivez-nous votre besoin.</h3><p>Les informations seront préparées dans WhatsApp pour vous permettre de nous les envoyer.</p></div>
+              <label for="quote-name">Votre nom</label><input id="quote-name" name="name" type="text" placeholder="Nom et prénom" autocomplete="name" required>
+              <label for="quote-phone">Votre téléphone</label><input id="quote-phone" name="phone" type="tel" placeholder="+224 ..." autocomplete="tel" required>
+              <label for="quote-service">Domaine concerné</label><select id="quote-service" name="service" required><option value="">Sélectionner une activité</option><option>Immobilier</option><option>Construction</option><option>Prestations de services</option><option>Nettoyage</option><option>Gardiennage</option><option>Logistique</option><option>Transport</option><option>Fourniture des matériels</option><option>Plusieurs domaines / Autre demande</option></select>
+              <label for="quote-message">Votre besoin</label><textarea id="quote-message" name="message" rows="4" placeholder="Décrivez brièvement votre projet ou votre demande..." required></textarea>
+              <button class="button button-navy" type="submit">Préparer ma demande WhatsApp <span>↗</span></button>
+              <p class="form-privacy">Aucun envoi automatique : WhatsApp s'ouvrira avec votre message à vérifier avant envoi.</p>
+            </form>
             <div class="contact-detail"><span class="detail-label">NOTRE ADRESSE</span><strong>Hamdallaye, Conakry</strong><p>République de Guinée</p></div>
             <div class="contact-detail"><span class="detail-label">TÉLÉPHONE</span><a href="tel:+224629121249">+224 629 12 12 49</a><a href="tel:+224626979275">+224 626 97 92 75</a><a href="tel:+224622276642">+224 622 27 66 42</a><a href="tel:+224620479150">+224 620 47 91 50</a><a href="tel:+224626516462">+224 626 51 64 62</a></div>
             <div class="contact-detail"><span class="detail-label">E-MAIL</span><a href="mailto:contact@imbsgroup.com">contact@imbsgroup.com</a><a href="mailto:morynabe2010@yahoo.fr">morynabe2010@yahoo.fr</a><a href="mailto:morynabe2010@gmail.com">morynabe2010@gmail.com</a></div>
@@ -122,6 +146,6 @@
   </main>
 
   <footer class="site-footer"><div class="container footer-top"><a class="brand footer-brand" href="#accueil"><span class="brand-mark"><img src="assets/imbs-logo.svg" alt=""></span><span class="brand-name">IMBS <b>GROUP</b><small>SARL · CONAKRY</small></span></a><p>Un partenaire.<br><span>Des solutions multiples.</span></p><a class="footer-back" href="#haut">Retour en haut ↑</a></div><div class="container footer-bottom"><span>© <span id="year"></span> IMBS GROUP SARL. Tous droits réservés.</span><span>Hamdallaye · Conakry · République de Guinée</span></div></footer>
-  <script src="script.js?v=20261203-rebuild-1" defer></script>
+  <script src="script.js?v=20261203-upgrade-2" defer></script>
 </body>
 </html>
