@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const toggle = document.querySelector(".menu-toggle");
-  const nav = document.querySelector(".main-nav");
+  const nav = document.querySelector(".nav");
   const closeMenu = () => {
     if (!toggle || !nav) return;
     nav.classList.remove("open");
