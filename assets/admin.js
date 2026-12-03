@@ -109,3 +109,42 @@ async function loadLogs(){
  if(error){box.textContent=error.message;return}
  box.innerHTML=(data||[]).map(x=>'<div class="border-b py-3 text-sm"><div class="flex justify-between gap-3"><b>'+esc(x.action)+'</b><span class="text-xs text-slate-400">'+new Date(x.created_at).toLocaleString('fr-FR')+'</span></div><p class="text-slate-500">'+esc(x.entity_type||'')+' '+esc(x.entity_id||'')+'</p><pre class="text-xs whitespace-pre-wrap text-slate-500 mt-1">'+esc(JSON.stringify(x.details||{}))+'</pre></div>').join('')||'<p class="text-slate-500">Aucune activité enregistrée.</p>';
 }
+
+/* Paramètres éditables et notes internes des devis */
+const settingsPanel='<div id="siteSettingsPanel" class="bg-white rounded-xl border p-5 mt-6"><h3 class="font-bold text-lg mb-2">Paramètres du site</h3><p class="text-sm text-slate-500 mb-4">Gérez les paramètres publics stockés dans Supabase. Les clés privées ne sont pas affichées.</p><form id="siteSettingForm" class="grid md:grid-cols-2 gap-3"><input class="field" name="setting_key" required placeholder="Clé, ex. contact.phone"><textarea class="field font-mono text-sm" name="setting_value" rows="3" required placeholder='Valeur JSON, ex. " +224 600 00 00 00'></textarea><button class="btn btn-primary md:col-span-2">Enregistrer le paramètre</button></form><div id="siteSettingsList" class="mt-5 space-y-2">Chargement…</div></div>';
+if(!$('#siteSettingsPanel'))$('#view-settings').insertAdjacentHTML('beforeend',settingsPanel);
+async function loadSiteSettings(){
+ const box=$('#siteSettingsList');if(!box)return;
+ const {data,error}=await db.from('site_settings').select('setting_key,setting_value,updated_at').not('setting_key','like','private.%').order('setting_key');
+ if(error){box.textContent=error.message;return}
+ box.innerHTML=(data||[]).map(s=>'<div class="border rounded p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div class="min-w-0"><b class="text-sm">'+esc(s.setting_key)+'</b><pre class="text-xs text-slate-500 whitespace-pre-wrap break-all">'+esc(JSON.stringify(s.setting_value))+'</pre></div><button class="btn btn-light edit-setting" data-key="'+esc(s.setting_key)+'" data-value="'+esc(JSON.stringify(s.setting_value))+'">Modifier</button></div>').join('')||'<p class="text-sm text-slate-500">Aucun paramètre défini.</p>';
+}
+$('#siteSettingForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const fd=new FormData(e.currentTarget);let value;try{value=JSON.parse(fd.get('setting_value'))}catch{toast('La valeur doit être un JSON valide.');return}
+ const key=String(fd.get('setting_key')).trim();if(key.startsWith('private.')){toast('Les clés privées ne peuvent pas être modifiées ici.');return}
+ const {error}=await db.from('site_settings').upsert({setting_key:key,setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+ toast(error?error.message:'Paramètre enregistré');if(!error){e.currentTarget.reset();loadSiteSettings()}
+});
+$('#siteSettingsList')?.addEventListener('click',e=>{
+ const b=e.target.closest('.edit-setting');if(!b)return;
+ const form=$('#siteSettingForm');form.elements.setting_key.value=b.dataset.key;form.elements.setting_value.value=JSON.stringify(JSON.parse(b.dataset.value),null,2);form.scrollIntoView({behavior:'smooth'});
+});
+const oldNavigate=navigate;
+navigate=function(view){oldNavigate(view);if(view==='settings')loadSiteSettings()};
+const originalLoadQuotes=loadQuotes;
+loadQuotes=async function(){
+ const rows=await originalLoadQuotes();
+ const table=$('#quotesTable');
+ if(table&&!table.querySelector('.quote-notes-head')){
+  const head=table.querySelector('thead tr');if(head){const th=document.createElement('th');th.className='p-3 quote-notes-head';th.textContent='Notes internes';head.appendChild(th)}
+  table.querySelectorAll('tbody tr').forEach((tr,i)=>{const q=rows[i];if(!q)return;const td=document.createElement('td');td.className='p-3';td.innerHTML='<button class="btn btn-light text-xs quote-note" data-id="'+q.id+'">Ajouter une note</button>';tr.appendChild(td)});
+ }
+ return rows;
+};
+$('#quotesTable')?.addEventListener('click',async e=>{
+ const b=e.target.closest('.quote-note');if(!b)return;
+ const note=prompt('Note interne concernant cette demande :');if(!note||!note.trim())return;
+ const user=(await db.auth.getUser()).data.user;
+ const {error}=await db.from('quote_messages').insert({quote_request_id:b.dataset.id,author_id:user?.id||null,message:note.trim(),internal_note:true});
+ toast(error?error.message:'Note interne enregistrée');
+});
