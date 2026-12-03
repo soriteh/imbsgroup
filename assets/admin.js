@@ -29,3 +29,83 @@ async function loadContent(){const {data,error}=await db.from('site_content').se
 $('#contentForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);let value;try{value=JSON.parse(f.get('content_value'))}catch{toast('JSON invalide');return}const {error}=await db.from('site_content').upsert({content_key:f.get('content_key'),content_value:value,updated_at:new Date().toISOString()},{onConflict:'content_key'});toast(error?error.message:'Contenu enregistré');if(!error)loadContent()});
 async function refreshAll(){await Promise.all([refreshOverview(),loadQuotes(),loadProjects(),loadContent()])}
 $('#refreshQuotes').onclick=loadQuotes;
+
+/* Extensions de l'espace administrateur IMBS GROUP */
+const extraNav = [
+  ['articles','newspaper','Actualités'],
+  ['categories','tags','Catégories'],
+  ['logs','history','Journal d’activité']
+];
+const nav = document.querySelector('aside nav');
+extraNav.forEach(([view,icon,label])=>{
+  if(!nav.querySelector('[data-view="'+view+'"]')){
+    const b=document.createElement('button');
+    b.className='navitem w-full text-left p-3 rounded-lg';
+    b.dataset.view=view;
+    b.innerHTML='<i data-lucide="'+icon+'" class="inline w-4 mr-2"></i>'+label;
+    nav.appendChild(b);
+  }
+});
+const host=document.querySelector('main .max-w-7xl');
+const extraViews = [
+'<section id="view-articles" class="hidden-view space-y-5"><div class="bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Rédiger une actualité</h2><form id="articleForm" class="grid md:grid-cols-2 gap-4"><input type="hidden" name="id"><label class="text-sm font-semibold">Titre<input class="field mt-1" name="title" required minlength="3"></label><label class="text-sm font-semibold">Catégorie<select class="field mt-1" name="category_id" id="articleCategory"><option value="">Sans catégorie</option></select></label><label class="text-sm font-semibold md:col-span-2">Résumé<textarea class="field mt-1" name="excerpt" rows="2"></textarea></label><label class="text-sm font-semibold md:col-span-2">Contenu<textarea class="field mt-1" name="body" rows="8" required></textarea></label><label class="text-sm font-semibold">Image de couverture<input class="field mt-1" name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="text-sm font-semibold">Ou URL de couverture<input class="field mt-1" name="cover_image_url" type="url"></label><label class="text-sm font-semibold">Publication<select class="field mt-1" name="status"><option value="draft">Brouillon</option><option value="published">Publié</option><option value="archived">Archivé</option></select></label><div class="md:col-span-2 flex gap-2"><button class="btn btn-primary" type="submit">Enregistrer l’actualité</button><button class="btn btn-light" id="resetArticle" type="button">Nouveau</button></div></form></div><div class="bg-white rounded-xl border p-5"><div class="flex justify-between items-center mb-4"><h2 class="font-bold text-lg">Toutes les actualités</h2><button id="reloadArticles" class="btn btn-light">Actualiser</button></div><div id="articlesList" class="space-y-3">Chargement…</div></div></section>',
+'<section id="view-categories" class="hidden-view bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Catégories d’actualités</h2><form id="categoryForm" class="flex flex-col sm:flex-row gap-3 mb-5"><input class="field" name="name" required placeholder="Nom de la catégorie"><button class="btn btn-primary">Ajouter</button></form><div id="categoriesList" class="space-y-2">Chargement…</div></section>',
+'<section id="view-logs" class="hidden-view bg-white rounded-xl border p-5"><div class="flex justify-between items-center mb-4"><div><h2 class="font-bold text-lg">Journal d’activité</h2><p class="text-sm text-slate-500">Historique des opérations enregistrées dans l’administration.</p></div><button id="reloadLogs" class="btn btn-light">Actualiser</button></div><div id="logsList" class="overflow-x-auto">Chargement…</div></section>'
+];
+extraViews.forEach(html=>{const id=html.match(/id="(view-[^"]+)"/)[1];if(!document.getElementById(id))host.insertAdjacentHTML('beforeend',html)});
+const baseNavigate = navigate;
+navigate = function(view){
+  document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));
+  const target=$('#view-'+view);if(target)target.classList.remove('hidden-view');
+  document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  $('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',articles:'Actualités',categories:'Catégories',logs:'Journal d’activité'})[view]||view;
+  if(view==='articles'){loadCategories();loadArticles()}
+  if(view==='categories')loadCategories();
+  if(view==='logs')loadLogs();
+};
+nav.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)navigate(b.dataset.view)});
+async function loadCategories(){
+ const {data,error}=await db.from('article_categories').select('*').order('name');
+ if(error){if($('#categoriesList'))$('#categoriesList').textContent=error.message;return}
+ const rows=data||[];
+ const select=$('#articleCategory');
+ if(select)select.innerHTML='<option value="">Sans catégorie</option>'+rows.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+ if($('#categoriesList'))$('#categoriesList').innerHTML=rows.map(c=>'<div class="flex items-center justify-between border rounded p-3"><span>'+esc(c.name)+'</span><button class="btn btn-light text-red-700 delete-category" data-id="'+c.id+'">Supprimer</button></div>').join('')||'<p class="text-slate-500">Aucune catégorie.</p>';
+}
+$('#categoryForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const name=new FormData(e.currentTarget).get('name').trim();if(!name)return;
+ const {error}=await db.from('article_categories').insert({name,slug:slugify(name)});
+ toast(error?error.message:'Catégorie ajoutée');if(!error){e.currentTarget.reset();loadCategories()}
+});
+$('#categoriesList')?.addEventListener('click',async e=>{
+ const b=e.target.closest('.delete-category');if(!b)return;
+ if(!confirm('Supprimer cette catégorie ?'))return;
+ const {error}=await db.from('article_categories').delete().eq('id',b.dataset.id);
+ toast(error?error.message:'Catégorie supprimée');if(!error){loadCategories();loadArticles()}
+});
+async function loadArticles(){
+ const box=$('#articlesList');if(!box)return;
+ const {data,error}=await db.from('articles').select('*,article_categories(name)').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return}
+ box.innerHTML=(data||[]).map(a=>'<article class="border rounded-lg p-4 flex flex-col md:flex-row gap-4"><div class="flex-1"><div class="flex flex-wrap gap-2 text-xs mb-2"><span class="status">'+esc(a.status)+'</span><span class="status">'+esc(a.article_categories?.name||'Sans catégorie')+'</span></div><h3 class="font-bold">'+esc(a.title)+'</h3><p class="text-sm text-slate-500 mt-1">'+esc(a.excerpt||'')+'</p><p class="text-xs text-slate-400 mt-2">'+new Date(a.created_at).toLocaleString('fr-FR')+'</p></div><div class="flex gap-2 items-start"><button class="btn btn-light edit-article" data-id="'+a.id+'">Modifier</button><button class="btn btn-light text-red-700 delete-article" data-id="'+a.id+'">Supprimer</button></div></article>').join('')||'<p class="text-slate-500">Aucune actualité enregistrée.</p>';
+ box.querySelectorAll('.edit-article').forEach(b=>b.onclick=()=>{const a=data.find(x=>x.id===b.dataset.id),form=$('#articleForm');['id','title','category_id','excerpt','body','cover_image_url','status'].forEach(k=>{if(form.elements[k])form.elements[k].value=a[k]??''});form.scrollIntoView({behavior:'smooth'})});
+}
+$('#articleForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,fd=new FormData(form),title=String(fd.get('title')).trim();let cover=fd.get('cover_image_url')||null;const file=fd.get('cover');
+ if(file&&file.size){const path='articles/'+Date.now()+'-'+slugify(file.name);const {error:uploadError}=await db.storage.from(ASSET_BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(uploadError){toast('Image : '+uploadError.message);return}cover=db.storage.from(ASSET_BUCKET).getPublicUrl(path).data.publicUrl}
+ const status=fd.get('status'),payload={title,slug:slugify(title)+'-'+Date.now().toString().slice(-5),excerpt:fd.get('excerpt'),body:fd.get('body'),category_id:fd.get('category_id')||null,cover_image_url:cover,status,published_at:status==='published'?new Date().toISOString():null,updated_at:new Date().toISOString(),author_id:(await db.auth.getUser()).data.user?.id||null};
+ const id=fd.get('id');const result=id?await db.from('articles').update(payload).eq('id',id):await db.from('articles').insert(payload);
+ toast(result.error?result.error.message:'Actualité enregistrée');if(!result.error){form.reset();form.elements.id.value='';loadArticles()}
+});
+$('#articlesList')?.addEventListener('click',async e=>{
+ const b=e.target.closest('.delete-article');if(!b)return;if(!confirm('Supprimer définitivement cette actualité ?'))return;
+ const {error}=await db.from('articles').delete().eq('id',b.dataset.id);toast(error?error.message:'Actualité supprimée');if(!error)loadArticles();
+});
+$('#resetArticle')?.addEventListener('click',()=>{const f=$('#articleForm');f.reset();f.elements.id.value=''});
+$('#reloadArticles')?.addEventListener('click',loadArticles);
+$('#reloadLogs')?.addEventListener('click',loadLogs);
+async function loadLogs(){
+ const box=$('#logsList');if(!box)return;const {data,error}=await db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(100);
+ if(error){box.textContent=error.message;return}
+ box.innerHTML=(data||[]).map(x=>'<div class="border-b py-3 text-sm"><div class="flex justify-between gap-3"><b>'+esc(x.action)+'</b><span class="text-xs text-slate-400">'+new Date(x.created_at).toLocaleString('fr-FR')+'</span></div><p class="text-slate-500">'+esc(x.entity_type||'')+' '+esc(x.entity_id||'')+'</p><pre class="text-xs whitespace-pre-wrap text-slate-500 mt-1">'+esc(JSON.stringify(x.details||{}))+'</pre></div>').join('')||'<p class="text-slate-500">Aucune activité enregistrée.</p>';
+}
