@@ -148,3 +148,12 @@ $('#quotesTable')?.addEventListener('click',async e=>{
  const {error}=await db.from('quote_messages').insert({quote_request_id:b.dataset.id,author_id:user?.id||null,message:note.trim(),internal_note:true});
  toast(error?error.message:'Note interne enregistrée');
 });
+
+/* Navigation mobile */
+const mobileNav=document.createElement('div');
+mobileNav.className='lg:hidden bg-white border-b px-5 py-3';
+mobileNav.innerHTML='<label class="text-xs font-semibold text-slate-500 block mb-1" for="mobileAdminNav">Navigation administrateur</label><select id="mobileAdminNav" class="field"><option value="overview">Vue d’ensemble</option><option value="quotes">Demandes de devis</option><option value="projects">Réalisations</option><option value="articles">Actualités</option><option value="categories">Catégories</option><option value="content">Contenus du site</option><option value="logs">Journal d’activité</option><option value="settings">Paramètres</option></select>';
+document.querySelector('main header')?.after(mobileNav);
+$('#mobileAdminNav')?.addEventListener('change',e=>navigate(e.target.value));
+const priorNavigate=navigate;
+navigate=function(view){priorNavigate(view);const select=$('#mobileAdminNav');if(select)select.value=view};
