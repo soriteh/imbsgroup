@@ -168,11 +168,76 @@ async function refreshOverview(){
   recentBox.innerHTML=rows.length?'<table class="w-full text-left"><thead><tr class="border-b text-xs text-slate-400"><th class="py-2 pr-3 font-semibold">Client</th><th class="py-2 pr-3 font-semibold">Service</th><th class="py-2 pr-3 font-semibold">Statut</th><th class="py-2 font-semibold">Date</th></tr></thead><tbody>'+rows.map(q=>'<tr class="border-b last:border-0"><td class="py-3 pr-3 font-semibold text-slate-700">'+esc(q.full_name)+'</td><td class="py-3 pr-3 text-slate-600">'+esc(q.service)+'</td><td class="py-3 pr-3"><span class="status">'+(labels[q.status]||esc(q.status||'—'))+'</span></td><td class="py-3 whitespace-nowrap text-xs text-slate-500">'+new Date(q.created_at).toLocaleDateString('fr-FR')+'</td></tr>').join('')+'</tbody></table>':'<p class="text-slate-500 py-4">Aucune demande reçue pour le moment.</p>';
  }
 }
-async function loadProjects(){const {data,error}=await db.from('site_projects').select('*').order('created_at',{ascending:false});if(error){$('#projectsList').textContent=error.message;return}$('#projectsList').innerHTML=(data||[]).map(p=>'<article class="border rounded-lg overflow-hidden"><img src="'+esc(p.image_url||'https://placehold.co/640x360?text=IMBS+GROUP')+'" alt="" class="w-full h-40 object-cover"><div class="p-4"><p class="font-bold">'+esc(p.title)+'</p><p class="text-xs text-slate-500 mt-1">'+esc(p.category)+' · '+(p.published?'Publié':'Brouillon')+'</p><p class="text-sm text-slate-600 mt-2">'+esc(p.description||'')+'</p><div class="flex gap-2 mt-4"><button class="btn btn-light text-xs edit-project" data-id="'+p.id+'">Modifier</button><button class="btn btn-light text-xs text-red-700 delete-project" data-id="'+p.id+'">Supprimer</button></div></div></article>').join('')||'<p class="text-slate-500">Aucune réalisation enregistrée.</p>';document.querySelectorAll('.edit-project').forEach(b=>b.onclick=()=>editProject(data.find(p=>p.id===b.dataset.id)));document.querySelectorAll('.delete-project').forEach(b=>b.onclick=()=>deleteProject(b.dataset.id))}
-function editProject(p){const f=$('#projectForm');for(const k of ['id','title','category','description','location','image_url'])f.elements[k].value=p[k]||'';f.elements.published.checked=p.published;f.elements.featured.checked=p.featured;f.scrollIntoView({behavior:'smooth'})}
-async function deleteProject(id){if(!confirm('Supprimer cette réalisation ?'))return;const {error}=await db.from('site_projects').delete().eq('id',id);toast(error?error.message:'Réalisation supprimée');if(!error){loadProjects();refreshOverview()}}
-$('#cancelProject').onclick=()=>$('#projectForm').reset();
-$('#projectForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f);let imageUrl=fd.get('image_url')||null;const file=fd.get('image');if(file&&file.size){const path=Date.now()+'-'+slugify(file.name);const {error:upErr}=await db.storage.from(ASSET_BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(upErr){toast('Upload : '+upErr.message);return}imageUrl=db.storage.from(ASSET_BUCKET).getPublicUrl(path).data.publicUrl}const title=fd.get('title');const payload={title,slug:slugify(title)+'-'+Date.now().toString().slice(-5),category:fd.get('category'),description:fd.get('description'),location:fd.get('location'),image_url:imageUrl,published:f.elements.published.checked,featured:f.elements.featured.checked,updated_at:new Date().toISOString()};const id=fd.get('id');const result=id?await db.from('site_projects').update(payload).eq('id',id):await db.from('site_projects').insert(payload);if(result.error){toast(result.error.message);return}toast('Réalisation enregistrée');f.reset();f.elements.id.value='';await loadProjects();refreshOverview()});
+let projectRows=[];
+function renderProjects(){
+ const search=($('#projectsSearch')?.value||'').trim().toLocaleLowerCase('fr');
+ const filter=$('#projectsStatusFilter')?.value||'all';
+ const rows=projectRows.filter(p=>{
+  const hay=[p.title,p.category,p.description,p.location].join(' ').toLocaleLowerCase('fr');
+  return (!search||hay.includes(search))&&(filter==='all'||(filter==='published'&&p.published)||(filter==='draft'&&!p.published)||(filter==='featured'&&p.featured));
+ });
+ const set=(id,v)=>{const el=$('#'+id);if(el)el.textContent=v};
+ set('projectsTotal',projectRows.length);set('projectsPublished',projectRows.filter(p=>p.published).length);set('projectsDrafts',projectRows.filter(p=>!p.published).length);set('projectsFeatured',projectRows.filter(p=>p.featured).length);
+ const box=$('#projectsList');if(!box)return;
+ box.innerHTML=rows.length?rows.map(p=>'<article class="project-card"><div class="project-card-image"><img src="'+esc(p.image_url||'https://placehold.co/800x500?text=IMBS+GROUP')+'" alt="'+esc(p.title||'Réalisation IMBS GROUP')+'" loading="lazy"><div class="project-card-badges"><span class="'+(p.published?'is-published':'is-draft')+'">'+(p.published?'Publié':'Brouillon')+'</span>'+(p.featured?'<span class="is-featured">★ En avant</span>':'')+'</div></div><div class="project-card-body"><p class="project-card-category">'+esc(p.category||'Projet IMBS GROUP')+'</p><h4 class="project-card-title">'+esc(p.title)+'</h4><p class="project-card-description">'+esc(p.description||'Aucune description renseignée.')+'</p><p class="project-card-meta">⌖ '+esc(p.location||'Lieu non précisé')+'</p></div><div class="project-card-actions"><button type="button" class="edit-project" data-id="'+esc(p.id)+'">Modifier</button><button type="button" class="project-delete delete-project" data-id="'+esc(p.id)+'">Supprimer</button></div></article>').join(''):'<div class="project-empty">Aucune réalisation ne correspond à votre recherche.</div>';
+ box.querySelectorAll('.edit-project').forEach(b=>b.addEventListener('click',()=>editProject(projectRows.find(p=>String(p.id)===b.dataset.id))));
+ box.querySelectorAll('.delete-project').forEach(b=>b.addEventListener('click',()=>deleteProject(b.dataset.id)));
+}
+async function loadProjects(){
+ const box=$('#projectsList');if(box)box.innerHTML='<p class="text-sm text-slate-400">Chargement des réalisations…</p>';
+ const {data,error}=await db.from('site_projects').select('*').order('created_at',{ascending:false});
+ if(error){if(box)box.textContent=error.message;toast('Impossible de charger les réalisations');return}
+ projectRows=data||[];renderProjects();
+}
+function setProjectPreview(url){
+ const box=$('#projectImagePreview');if(!box)return;
+ box.innerHTML=url?'<img src="'+esc(url)+'" alt="Aperçu de la réalisation">':'<span>APERÇU<br>IMAGE</span>';
+}
+function resetProjectForm(){
+ const f=$('#projectForm');if(!f)return;f.reset();f.elements.id.value='';$('#projectFormTitle').textContent='Ajouter une réalisation';$('#saveProjectBtn').textContent='Enregistrer la réalisation';setProjectPreview('');
+}
+function editProject(p){
+ if(!p)return;const f=$('#projectForm');
+ for(const k of ['id','title','category','description','location','image_url'])f.elements[k].value=p[k]||'';
+ f.elements.image.value='';f.elements.published.checked=!!p.published;f.elements.featured.checked=!!p.featured;
+ $('#projectFormTitle').textContent='Modifier la réalisation';$('#saveProjectBtn').textContent='Enregistrer les modifications';setProjectPreview(p.image_url||'');
+ $('#projectEditor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function deleteProject(id){
+ const p=projectRows.find(x=>String(x.id)===String(id));if(!confirm('Supprimer la réalisation « '+(p?.title||'')+' » ? Cette action est définitive.'))return;
+ const {error}=await db.from('site_projects').delete().eq('id',id);
+ if(error){toast(error.message);return}
+ toast('Réalisation supprimée');await loadProjects();refreshOverview();
+}
+$('#cancelProject')?.addEventListener('click',resetProjectForm);
+$('#newProjectBtn')?.addEventListener('click',()=>{resetProjectForm();$('#projectEditor').scrollIntoView({behavior:'smooth',block:'start'});focProjectTitle()});
+function focProjectTitle(){setTimeout(()=>$('#projectForm')?.elements.title?.focus(),250)}
+$('#projectsSearch')?.addEventListener('input',renderProjects);
+$('#projectsStatusFilter')?.addEventListener('change',renderProjects);
+$('#projectForm')?.elements.image?.addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')){toast('Veuillez sélectionner un fichier image.');e.target.value='';return}
+ if(file.size>5*1024*1024){toast('L’image dépasse la limite de 5 Mo.');e.target.value='';return}
+ setProjectPreview(URL.createObjectURL(file));
+});
+$('#projectForm')?.elements.image_url?.addEventListener('input',e=>{if(e.target.value.trim())setProjectPreview(e.target.value.trim())});
+$('#projectForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,fd=new FormData(f),button=$('#saveProjectBtn');button.disabled=true;button.textContent='Enregistrement…';
+ try{
+  let imageUrl=fd.get('image_url')||null;const file=fd.get('image');
+  if(file&&file.size){
+   const path=Date.now()+'-'+slugify(file.name);
+   const {error:upErr}=await db.storage.from(ASSET_BUCKET).upload(path,file,{upsert:true,contentType:file.type});
+   if(upErr){toast('Upload : '+upErr.message);return}
+   imageUrl=db.storage.from(ASSET_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  const title=fd.get('title'),id=fd.get('id');
+  const payload={title,slug:slugify(title)+'-'+Date.now().toString().slice(-5),category:fd.get('category'),description:fd.get('description'),location:fd.get('location'),image_url:imageUrl,published:f.elements.published.checked,featured:f.elements.featured.checked,updated_at:new Date().toISOString()};
+  const result=id?await db.from('site_projects').update(payload).eq('id',id):await db.from('site_projects').insert(payload);
+  if(result.error){toast(result.error.message);return}
+  toast(id?'Réalisation mise à jour':'Réalisation enregistrée');resetProjectForm();await loadProjects();refreshOverview();
+ }finally{button.disabled=false;button.textContent=f.elements.id.value?'Enregistrer les modifications':'Enregistrer la réalisation'}
+});
 
 const contentFields=['hero_kicker','hero_title','hero_description','hero_primary','hero_secondary','domains_kicker','domains_title','domains_description','about_kicker','about_title','about_paragraph1','about_paragraph2','about_commitment','projects_kicker','projects_title','projects_description','cta_kicker','cta_title','contact_kicker','contact_title','contact_description','address','phones','emails','footer_slogan'];
 const contentDefaults={
