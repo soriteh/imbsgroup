@@ -4,10 +4,11 @@ const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s);
 const loginView=$('#loginView'),recoveryView=$('#recoveryView'),appView=$('#appView'),loginMessage=$('#loginMessage');
 const ADMIN_REDIRECT_URL='https://soriteh.github.io/imbsgroup/admin.html';
+let currentAdminRole='';
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden-view');setTimeout(()=>t.classList.add('hidden-view'),3500)}
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 async function requireAdmin(session){const {data,error}=await db.from('imbs_admins').select('role,active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.active){await db.auth.signOut();throw new Error('Ce compte ne dispose pas des droits administrateur.')}return data}
-async function showApp(session){const admin=await requireAdmin(session);loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Utilisateur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';lucide.createIcons();await refreshAll()}
+async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.toggle('hidden',currentAdminRole!=='super_admin');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Utilisateur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';lucide.createIcons();await refreshAll()}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,email=String(form.elements.email.value||'').trim().toLowerCase(),password=form.elements.password.value,button=form.querySelector('button[type="submit"]');loginMessage.classList.remove('text-red-600');loginMessage.classList.add('text-slate-600');if(!email||!password){loginMessage.textContent='Renseignez votre adresse e-mail et votre mot de passe.';return}button.disabled=true;button.textContent='Connexion…';loginMessage.textContent='Vérification des identifiants…';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('Aucune session n’a été créée. Réessayez.');loginMessage.textContent='Identifiants acceptés. Ouverture de votre espace…';}catch(error){console.error('Erreur de connexion IMBS:',error);loginMessage.classList.remove('text-slate-600');loginMessage.classList.add('text-red-600');loginMessage.textContent='Connexion impossible : '+(error.message||'erreur inconnue')+'. Vérifiez l’adresse e-mail et le mot de passe. Si le mot de passe est inconnu, utilisez « Mot de passe oublié ? ».';}finally{button.disabled=false;button.textContent='Se connecter';}});
 $('#resetPassword').addEventListener('click',async(e)=>{
  e.preventDefault();
@@ -45,7 +46,7 @@ db.auth.onAuthStateChange((event,session)=>{
   finally{adminSessionLoading=false}
  });
 });
-function navigate(view){document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));$('#view-'+view).classList.remove('hidden-view');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres'})[view]||view}
+function navigate(view){document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));$('#view-'+view).classList.remove('hidden-view');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',users:'Utilisateurs'})[view]||view}
 document.addEventListener('click',e=>{const b=e.target.closest('.navitem');if(b&&b.dataset.view)navigate(b.dataset.view)});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadQuotes(){const {data,error}=await db.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(200);if(error){$('#quotesTable').textContent=error.message;return []}const rows=data||[];$('#quotesTable').innerHTML=rows.length?'<table class="w-full text-left text-sm"><thead><tr class="border-b text-slate-500"><th class="p-3">Date</th><th class="p-3">Client</th><th class="p-3">Service</th><th class="p-3">Message</th><th class="p-3">Statut</th></tr></thead><tbody>'+rows.map(q=>'<tr class="border-b align-top"><td class="p-3 whitespace-nowrap">'+new Date(q.created_at).toLocaleString('fr-FR')+'</td><td class="p-3"><b>'+esc(q.full_name)+'</b><br>'+esc(q.email)+'<br>'+esc(q.phone)+'</td><td class="p-3">'+esc(q.service)+'</td><td class="p-3 min-w-48">'+esc(q.message)+'</td><td class="p-3"><select class="field min-w-32 quote-status" data-id="'+q.id+'">'+[['new','Nouvelle'],['in_review','En étude'],['quoted','Devis envoyé'],['won','Gagnée'],['closed','Clôturée']].map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table>':'<p class="text-slate-500 p-4">Aucune demande reçue.</p>';document.querySelectorAll('.quote-status').forEach(s=>s.onchange=async()=>{const {error}=await db.from('quote_requests').update({status:s.value,updated_at:new Date().toISOString()}).eq('id',s.dataset.id);toast(error?error.message:'Statut mis à jour');if(!error)refreshOverview()});return rows}
@@ -218,6 +219,56 @@ async function loadLogs(){
  box.innerHTML=(data||[]).map(x=>'<div class="border-b py-3 text-sm"><div class="flex justify-between gap-3"><b>'+esc(x.action)+'</b><span class="text-xs text-slate-400">'+new Date(x.created_at).toLocaleString('fr-FR')+'</span></div><p class="text-slate-500">'+esc(x.entity_type||'')+' '+esc(x.entity_id||'')+'</p><pre class="text-xs whitespace-pre-wrap text-slate-500 mt-1">'+esc(JSON.stringify(x.details||{}))+'</pre></div>').join('')||'<p class="text-slate-500">Aucune activité enregistrée.</p>';
 }
 
+/* Gestion des utilisateurs : opérations privilégiées via Edge Function */
+async function callUserManagement(payload){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session?.access_token)throw new Error('Session absente. Reconnectez-vous.');
+ const {data,error}=await db.functions.invoke('imbs-user-management',{body:payload,headers:{Authorization:'Bearer '+session.access_token}});
+ if(error)throw new Error(data?.error||error.message||'Erreur de gestion des utilisateurs.');
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
+let managedUsers=[];
+function renderManagedUsers(){
+ const box=$('#usersList');if(!box)return;
+ const q=String($('#usersSearch')?.value||'').trim().toLowerCase();
+ const rows=managedUsers.filter(u=>(u.email+' '+u.full_name).toLowerCase().includes(q));
+ $('#usersCount').textContent=managedUsers.length;
+ $('#usersActiveCount').textContent=managedUsers.filter(u=>u.active).length;
+ $('#usersSuperCount').textContent=managedUsers.filter(u=>u.active&&u.role==='super_admin').length;
+ if(!rows.length){box.innerHTML='<p class="text-sm text-slate-500 py-5 text-center">Aucun compte administrateur correspondant.</p>';return}
+ box.innerHTML='<table class="w-full text-left text-sm min-w-[760px]"><thead><tr class="border-b text-xs uppercase tracking-wide text-slate-500"><th class="p-3">Utilisateur</th><th class="p-3">Rôle</th><th class="p-3">État</th><th class="p-3">Inscription</th><th class="p-3">Dernière connexion</th></tr></thead><tbody>'+rows.map(u=>'<tr class="border-b align-middle"><td class="p-3"><b>'+esc(u.full_name||'Nom non renseigné')+'</b><p class="text-xs text-slate-500">'+esc(u.email)+'</p>'+(u.email_confirmed?'':'<span class="text-[11px] text-amber-700">E-mail non confirmé</span>')+'</td><td class="p-3"><select class="field user-role min-w-44" data-id="'+esc(u.id)+'" '+(u.id===managedUsers.currentUserId?'disabled':'')+'><option value="editor" '+(u.role==='editor'?'selected':'')+'>Utilisateur</option><option value="admin" '+(u.role==='admin'?'selected':'')+'>Administrateur</option><option value="super_admin" '+(u.role==='super_admin'?'selected':'')+'>Super administrateur</option></select></td><td class="p-3"><label class="inline-flex items-center gap-2"><input type="checkbox" class="user-active" data-id="'+esc(u.id)+'" '+(u.active?'checked':'')+' '+(u.id===managedUsers.currentUserId?'disabled':'')+'><span class="text-xs '+(u.active?'text-emerald-700':'text-slate-500')+'">'+(u.active?'Actif':'Désactivé')+'</span></label></td><td class="p-3 text-xs text-slate-500 whitespace-nowrap">'+(u.created_at?new Date(u.created_at).toLocaleDateString('fr-FR'):'—')+'</td><td class="p-3 text-xs text-slate-500 whitespace-nowrap">'+(u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString('fr-FR'):'Jamais connecté')+'</td></tr>').join('')+'</tbody></table>';
+}
+async function loadManagedUsers(){
+ const box=$('#usersList');if(!box)return;
+ box.innerHTML='<p class="text-sm text-slate-400 py-4">Chargement des comptes…</p>';
+ try{
+  const result=await callUserManagement({action:'list'});
+  const {data:{user}}=await db.auth.getUser();
+  managedUsers=result.users||[];managedUsers.currentUserId=user?.id||'';
+  renderManagedUsers();
+ }catch(error){box.innerHTML='<p class="text-sm text-red-600 py-4">'+esc(error.message)+'</p>'}
+}
+$('#inviteUserForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,msg=$('#inviteUserMessage'),button=form.querySelector('button[type="submit"]');
+ const fd=new FormData(form);button.disabled=true;button.textContent='Envoi…';msg.textContent='Création du compte et envoi de l’invitation…';
+ try{await callUserManagement({action:'invite',full_name:String(fd.get('full_name')).trim(),email:String(fd.get('email')).trim(),role:String(fd.get('role'))});form.reset();msg.textContent='Invitation envoyée. Le compte apparaîtra dans la liste après actualisation.';toast('Invitation envoyée.');await loadManagedUsers()}
+ catch(error){msg.textContent='Échec : '+error.message;toast('Invitation impossible.')}
+ finally{button.disabled=false;button.textContent='Envoyer l’invitation'}
+});
+$('#usersList')?.addEventListener('change',async e=>{
+ const control=e.target.closest('.user-role,.user-active');if(!control)return;
+ const user=managedUsers.find(x=>x.id===control.dataset.id);if(!user)return;
+ const payload={action:'update',user_id:user.id};
+ if(control.classList.contains('user-role'))payload.role=control.value;
+ else payload.active=control.checked;
+ control.disabled=true;
+ try{await callUserManagement(payload);toast('Autorisations mises à jour.');await loadManagedUsers()}
+ catch(error){toast('Modification refusée : '+error.message);await loadManagedUsers()}
+});
+$('#usersSearch')?.addEventListener('input',renderManagedUsers);
+$('#reloadUsers')?.addEventListener('click',loadManagedUsers);
+
 /* Paramètres du site : édition JSON, recherche et sécurité du compte */
 async function loadSiteSettings(){
  const box=$('#siteSettingsList');if(!box)return;
@@ -268,7 +319,7 @@ $('#settingsPasswordForm')?.addEventListener('submit',async e=>{
  finally{button.disabled=false;button.textContent='Mettre à jour le mot de passe'}
 });
 const oldNavigate=navigate;
-navigate=function(view){oldNavigate(view);if(view==='settings')loadSiteSettings()};
+navigate=function(view){if(view==='users'&&currentAdminRole!=='super_admin'){toast('Accès réservé au super administrateur.');return}oldNavigate(view);if(view==='settings')loadSiteSettings();if(view==='users')loadManagedUsers()};
 const originalLoadQuotes=loadQuotes;
 loadQuotes=async function(){
  const rows=await originalLoadQuotes();
