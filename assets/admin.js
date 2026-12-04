@@ -4,6 +4,16 @@ const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s);
 const loginView=$('#loginView'),recoveryView=$('#recoveryView'),appView=$('#appView'),loginMessage=$('#loginMessage');
 const ADMIN_REDIRECT_URL='https://soriteh.github.io/imbsgroup/admin.html';
+
+/* Horloge et date de la barre supérieure — fuseau de Conakry */
+function updateAdminClock(){
+ const now=new Date();
+ const time=$('#adminClockTime'),date=$('#adminClockDate');
+ if(time)time.textContent=new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Conakry',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+ if(date)date.textContent=new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Conakry',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now);
+}
+updateAdminClock();setInterval(updateAdminClock,1000);
+
 let currentAdminRole='';
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden-view');setTimeout(()=>t.classList.add('hidden-view'),3500)}
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
@@ -159,7 +169,7 @@ extraNav.forEach(([view,icon,label])=>{
 });
 const host=document.querySelector('main .max-w-7xl');
 const extraViews = [
-'<section id="view-profile" class="hidden-view space-y-6"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-imbs-blue">Compte personnel</p><h2 class="text-2xl font-extrabold text-imbs-navy mt-1">Mon profil</h2><p class="text-sm text-slate-500 mt-1">Gérez les informations personnelles associées à votre accès administrateur.</p></div><div class="grid lg:grid-cols-3 gap-5"><article class="bg-white rounded-xl border border-slate-200 p-6 lg:col-span-1"><div class="flex flex-col items-center text-center"><div id="profileAvatar" class="w-24 h-24 rounded-full bg-imbs-navy text-white grid place-items-center text-2xl font-extrabold">IM</div><h3 id="profileNamePreview" class="font-bold text-imbs-navy text-lg mt-4">Administrateur</h3><p id="profileRolePreview" class="text-sm text-slate-500 mt-1">Administrateur</p><p id="profileEmailPreview" class="text-xs text-slate-500 mt-3 break-all">—</p><span class="status mt-4">Compte actif</span></div></article><article class="bg-white rounded-xl border border-slate-200 p-5 lg:p-6 lg:col-span-2"><div class="mb-5"><h3 class="font-bold text-imbs-navy text-lg">Informations personnelles</h3><p class="text-sm text-slate-500 mt-1">Les modifications sont enregistrées dans votre profil IMBS GROUP.</p></div><form id="profileForm" class="space-y-4"><label class="block text-sm font-semibold">Nom complet<input class="field mt-1" name="full_name" type="text" maxlength="120" required placeholder="Votre nom et prénom"></label><label class="block text-sm font-semibold">Téléphone<input class="field mt-1" name="phone" type="tel" maxlength="30" placeholder="Ex. +224 6XX XX XX XX"></label><div><label class="block text-sm font-semibold">Adresse e-mail</label><input id="profileEmailField" class="field mt-1 bg-slate-50 text-slate-500" type="email" readonly aria-describedby="profileEmailHelp"><p id="profileEmailHelp" class="text-xs text-slate-500 mt-1">L’adresse e-mail de connexion ne peut pas être modifiée depuis ce formulaire.</p></div><div class="flex flex-wrap items-center gap-3 pt-2"><button id="saveProfile" class="btn btn-primary" type="submit">Enregistrer le profil</button><span id="profileMessage" class="text-xs text-slate-500" role="status"></span></div></form></article></div><div class="bg-white rounded-xl border border-slate-200 p-5"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 grid place-items-center"><i data-lucide="shield-check" class="w-5 h-5"></i></span><div><h3 class="font-bold text-imbs-navy">Sécurité du compte</h3><p class="text-sm text-slate-500">Pour modifier votre mot de passe, utilisez Paramètres → Sécurité du compte.</p></div><button type="button" class="btn btn-light ml-auto" data-open-settings>Paramètres de sécurité</button></div></div></section>',
+'<section id="view-profile" class="hidden-view space-y-6"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-imbs-blue">Compte personnel</p><h2 class="text-2xl font-extrabold text-imbs-navy mt-1">Mon profil</h2><p class="text-sm text-slate-500 mt-1">Gérez les informations personnelles associées à votre accès administrateur.</p></div><div class="grid lg:grid-cols-3 gap-5"><article class="bg-white rounded-xl border border-slate-200 p-6 lg:col-span-1"><div class="flex flex-col items-center text-center"><div id="profileAvatar" class="w-24 h-24 rounded-full bg-imbs-navy text-white grid place-items-center text-2xl font-extrabold overflow-hidden">IM</div><label class="btn btn-light text-xs mt-4 cursor-pointer">Choisir une photo<input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"></label><button id="removeProfileAvatar" type="button" class="text-xs text-red-600 font-semibold mt-2">Supprimer la photo</button><p class="text-[11px] text-slate-400 mt-2">JPG, PNG ou WebP — 2 Mo maximum</p><h3 id="profileNamePreview" class="font-bold text-imbs-navy text-lg mt-4">Administrateur</h3><p id="profileRolePreview" class="text-sm text-slate-500 mt-1">Administrateur</p><p id="profileEmailPreview" class="text-xs text-slate-500 mt-3 break-all">—</p><span class="status mt-4">Compte actif</span></div></article><article class="bg-white rounded-xl border border-slate-200 p-5 lg:p-6 lg:col-span-2"><div class="mb-5"><h3 class="font-bold text-imbs-navy text-lg">Informations personnelles</h3><p class="text-sm text-slate-500 mt-1">Les modifications sont enregistrées dans votre profil IMBS GROUP.</p></div><form id="profileForm" class="space-y-4"><label class="block text-sm font-semibold">Nom complet<input class="field mt-1" name="full_name" type="text" maxlength="120" required placeholder="Votre nom et prénom"></label><label class="block text-sm font-semibold">Téléphone<input class="field mt-1" name="phone" type="tel" maxlength="30" placeholder="Ex. +224 6XX XX XX XX"></label><div><label class="block text-sm font-semibold">Adresse e-mail</label><input id="profileEmailField" class="field mt-1 bg-slate-50 text-slate-500" type="email" readonly aria-describedby="profileEmailHelp"><p id="profileEmailHelp" class="text-xs text-slate-500 mt-1">L’adresse e-mail de connexion ne peut pas être modifiée depuis ce formulaire.</p></div><div class="flex flex-wrap items-center gap-3 pt-2"><button id="saveProfile" class="btn btn-primary" type="submit">Enregistrer le profil</button><span id="profileMessage" class="text-xs text-slate-500" role="status"></span></div></form></article></div><div class="bg-white rounded-xl border border-slate-200 p-5"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 grid place-items-center"><i data-lucide="shield-check" class="w-5 h-5"></i></span><div><h3 class="font-bold text-imbs-navy">Sécurité du compte</h3><p class="text-sm text-slate-500">Pour modifier votre mot de passe, utilisez Paramètres → Sécurité du compte.</p></div><button type="button" class="btn btn-light ml-auto" data-open-settings>Paramètres de sécurité</button></div></div></section>',
 '<section id="view-articles" class="hidden-view space-y-5"><div class="bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Rédiger une actualité</h2><form id="articleForm" class="grid md:grid-cols-2 gap-4"><input type="hidden" name="id"><label class="text-sm font-semibold">Titre<input class="field mt-1" name="title" required minlength="3"></label><label class="text-sm font-semibold">Catégorie<select class="field mt-1" name="category_id" id="articleCategory"><option value="">Sans catégorie</option></select></label><label class="text-sm font-semibold md:col-span-2">Résumé<textarea class="field mt-1" name="excerpt" rows="2"></textarea></label><label class="text-sm font-semibold md:col-span-2">Contenu<textarea class="field mt-1" name="body" rows="8" required></textarea></label><label class="text-sm font-semibold">Image de couverture<input class="field mt-1" name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="text-sm font-semibold">Ou URL de couverture<input class="field mt-1" name="cover_image_url" type="url"></label><label class="text-sm font-semibold">Publication<select class="field mt-1" name="status"><option value="draft">Brouillon</option><option value="published">Publié</option><option value="archived">Archivé</option></select></label><div class="md:col-span-2 flex gap-2"><button class="btn btn-primary" type="submit">Enregistrer l’actualité</button><button class="btn btn-light" id="resetArticle" type="button">Nouveau</button></div></form></div><div class="bg-white rounded-xl border p-5"><div class="flex justify-between items-center mb-4"><h2 class="font-bold text-lg">Toutes les actualités</h2><button id="reloadArticles" class="btn btn-light">Actualiser</button></div><div id="articlesList" class="space-y-3">Chargement…</div></div></section>',
 '<section id="view-categories" class="hidden-view bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Catégories d’actualités</h2><form id="categoryForm" class="flex flex-col sm:flex-row gap-3 mb-5"><input class="field" name="name" required placeholder="Nom de la catégorie"><button class="btn btn-primary">Ajouter</button></form><div id="categoriesList" class="space-y-2">Chargement…</div></section>',
 '<section id="view-logs" class="hidden-view bg-white rounded-xl border p-5"><div class="flex justify-between items-center mb-4"><div><h2 class="font-bold text-lg">Journal d’activité</h2><p class="text-sm text-slate-500">Historique des opérations enregistrées dans l’administration.</p></div><button id="reloadLogs" class="btn btn-light">Actualiser</button></div><div id="logsList" class="overflow-x-auto">Chargement…</div></section>'
@@ -190,12 +200,42 @@ async function loadAdminProfile(user,role){
  const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Éditeur'};
  const roleLabel=roleLabels[role]||role||'Administrateur';
  const put=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
- put('adminDisplayName',fullName||'Administrateur');put('adminAvatar',initials);
- put('profileNamePreview',fullName||'Administrateur');put('profileRolePreview',roleLabel);put('profileEmailPreview',email);
- put('profileAvatar',initials);const emailField=$('#profileEmailField');if(emailField)emailField.value=email;
+ put('adminDisplayName',fullName||'Administrateur');
+ const avatarUrl=user.user_metadata?.avatar_url||'';
+ const paintAvatar=(id)=>{const el=$('#'+id);if(!el)return;if(avatarUrl){el.textContent='';const img=document.createElement('img');img.src=avatarUrl;img.alt='Photo de profil';img.className='w-full h-full object-cover';el.appendChild(img)}else{el.textContent=initials}};
+ paintAvatar('adminAvatar');paintAvatar('profileAvatar');
+ put('profileNamePreview',fullName||'Administrateur');put('profileRolePreview',roleLabel);put('profileEmailPreview',email);const emailField=$('#profileEmailField');if(emailField)emailField.value=email;
  const form=$('#profileForm');if(form){form.elements.full_name.value=fullName;form.elements.phone.value=phone}
 }
 $('#sidebarProfile')?.addEventListener('click',()=>navigate('profile'));
+
+$('#profileAvatarFile')?.addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ const message=$('#profileMessage');
+ if(!activeProfileUser)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2*1024*1024){message.textContent='Choisissez une image JPG, PNG ou WebP de 2 Mo maximum.';e.target.value='';return}
+ const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+ const path='avatars/'+activeProfileUser.id+'.'+ext;
+ message.textContent='Téléversement de la photo…';
+ const {error:uploadError}=await db.storage.from(ASSET_BUCKET).upload(path,file,{upsert:true,contentType:file.type});
+ if(uploadError){message.textContent='Échec du téléversement : '+uploadError.message;return}
+ const {data}=db.storage.from(ASSET_BUCKET).getPublicUrl(path);
+ const {error}=await db.auth.updateUser({data:{avatar_url:data.publicUrl}});
+ if(error){message.textContent='Photo téléversée, mais profil non actualisé : '+error.message;return}
+ activeProfileUser={...activeProfileUser,user_metadata:{...(activeProfileUser.user_metadata||{}),avatar_url:data.publicUrl}};
+ await loadAdminProfile(activeProfileUser,currentAdminRole);
+ message.textContent='Photo de profil mise à jour.';toast('Photo de profil mise à jour.');
+});
+$('#removeProfileAvatar')?.addEventListener('click',async()=>{
+ if(!activeProfileUser)return;
+ const message=$('#profileMessage');
+ const {error}=await db.auth.updateUser({data:{avatar_url:null}});
+ if(error){message.textContent='Suppression impossible : '+error.message;return}
+ activeProfileUser={...activeProfileUser,user_metadata:{...(activeProfileUser.user_metadata||{}),avatar_url:null}};
+ await loadAdminProfile(activeProfileUser,currentAdminRole);
+ message.textContent='Photo supprimée. Les initiales sont affichées.';toast('Photo de profil supprimée.');
+});
+
 $('#profileForm')?.addEventListener('submit',async e=>{
  e.preventDefault();if(!activeProfileUser)return;
  const form=e.currentTarget,button=$('#saveProfile'),message=$('#profileMessage');
