@@ -293,8 +293,23 @@ extraNav.forEach(([view,icon,label])=>{
 const host=document.querySelector('main .max-w-7xl');
 const extraViews = [
 '<section id="view-profile" class="hidden-view space-y-6"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-imbs-blue">Compte personnel</p><h2 class="text-2xl font-extrabold text-imbs-navy mt-1">Mon profil</h2><p class="text-sm text-slate-500 mt-1">Gérez les informations personnelles associées à votre accès administrateur.</p></div><div class="grid lg:grid-cols-3 gap-5"><article class="bg-white rounded-xl border border-slate-200 p-6 lg:col-span-1"><div class="flex flex-col items-center text-center"><div id="profileAvatar" class="w-24 h-24 rounded-full bg-imbs-navy text-white grid place-items-center text-2xl font-extrabold overflow-hidden">IM</div><label class="btn btn-light text-xs mt-4 cursor-pointer">Choisir une photo<input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"></label><button id="removeProfileAvatar" type="button" class="text-xs text-red-600 font-semibold mt-2">Supprimer la photo</button><p class="text-[11px] text-slate-400 mt-2">JPG, PNG ou WebP — 2 Mo maximum</p><h3 id="profileNamePreview" class="font-bold text-imbs-navy text-lg mt-4">Administrateur</h3><p id="profileRolePreview" class="text-sm text-slate-500 mt-1">Administrateur</p><p id="profileEmailPreview" class="text-xs text-slate-500 mt-3 break-all">—</p><span class="status mt-4">Compte actif</span></div></article><article class="bg-white rounded-xl border border-slate-200 p-5 lg:p-6 lg:col-span-2"><div class="mb-5"><h3 class="font-bold text-imbs-navy text-lg">Informations personnelles</h3><p class="text-sm text-slate-500 mt-1">Les modifications sont enregistrées dans votre profil IMBS GROUP.</p></div><form id="profileForm" class="space-y-4"><label class="block text-sm font-semibold">Nom complet<input class="field mt-1" name="full_name" type="text" maxlength="120" required placeholder="Votre nom et prénom"></label><label class="block text-sm font-semibold">Téléphone<input class="field mt-1" name="phone" type="tel" maxlength="30" placeholder="Ex. +224 6XX XX XX XX"></label><div><label class="block text-sm font-semibold">Adresse e-mail</label><input id="profileEmailField" class="field mt-1 bg-slate-50 text-slate-500" type="email" readonly aria-describedby="profileEmailHelp"><p id="profileEmailHelp" class="text-xs text-slate-500 mt-1">L’adresse e-mail de connexion ne peut pas être modifiée depuis ce formulaire.</p></div><div class="flex flex-wrap items-center gap-3 pt-2"><button id="saveProfile" class="btn btn-primary" type="submit">Enregistrer le profil</button><span id="profileMessage" class="text-xs text-slate-500" role="status"></span></div></form></article></div><div class="bg-white rounded-xl border border-slate-200 p-5"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 grid place-items-center"><i data-lucide="shield-check" class="w-5 h-5"></i></span><div><h3 class="font-bold text-imbs-navy">Sécurité du compte</h3><p class="text-sm text-slate-500">Pour modifier votre mot de passe, utilisez Paramètres → Sécurité du compte.</p></div><button type="button" class="btn btn-light ml-auto" data-open-settings>Paramètres de sécurité</button></div></div></section>',
-'<section id="view-articles" class="hidden-view space-y-5"><div class="bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Rédiger une actualité</h2><form id="articleForm" class="grid md:grid-cols-2 gap-4"><input type="hidden" name="id"><label class="text-sm font-semibold">Titre<input class="field mt-1" name="title" required minlength="3"></label><label class="text-sm font-semibold">Catégorie<select class="field mt-1" name="category_id" id="articleCategory"><option value="">Sans catégorie</option></select></label><label class="text-sm font-semibold md:col-span-2">Résumé<textarea class="field mt-1" name="excerpt" rows="2"></textarea></label><label class="text-sm font-semibold md:col-span-2">Contenu<textarea class="field mt-1" name="body" rows="8" required></textarea></label><label class="text-sm font-semibold">Image de couverture<input class="field mt-1" name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="text-sm font-semibold">Ou URL de couverture<input class="field mt-1" name="cover_image_url" type="url"></label><label class="text-sm font-semibold">Publication<select class="field mt-1" name="status"><option value="draft">Brouillon</option><option value="published">Publié</option><option value="archived">Archivé</option></select></label><div class="md:col-span-2 flex gap-2"><button class="btn btn-primary" type="submit">Enregistrer l’actualité</button><button class="btn btn-light" id="resetArticle" type="button">Nouveau</button></div></form></div><div class="bg-white rounded-xl border p-5"><div class="flex justify-between items-center mb-4"><h2 class="font-bold text-lg">Toutes les actualités</h2><button id="reloadArticles" class="btn btn-light">Actualiser</button></div><div id="articlesList" class="space-y-3">Chargement…</div></div></section>',
-'<section id="view-categories" class="hidden-view bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Catégories d’actualités</h2><form id="categoryForm" class="flex flex-col sm:flex-row gap-3 mb-5"><input class="field" name="name" required placeholder="Nom de la catégorie"><button class="btn btn-primary">Ajouter</button></form><div id="categoriesList" class="space-y-2">Chargement…</div></section>',
+'<section id="view-articles" class="hidden-view space-y-6 news-management">
+<div class="news-heading"><div><p class="news-eyebrow">COMMUNICATION · IMBS GROUP</p><h2>Actualités</h2><p>Rédigez, organisez et diffusez les informations de votre entreprise.</p></div><div class="news-heading-actions"><span class="news-sync"><i></i> Espace éditorial</span><button id="reloadArticles" class="btn btn-light" type="button">↻ Actualiser</button><button id="newArticle" class="btn btn-primary" type="button">＋ Nouvelle actualité</button></div></div>
+<div class="news-stats"><article><span class="news-stat-icon">▤</span><div><small>Total des articles</small><strong id="newsTotal">—</strong></div></article><article><span class="news-stat-icon published">✓</span><div><small>Publiés</small><strong id="newsPublished">—</strong></div></article><article><span class="news-stat-icon draft">✎</span><div><small>Brouillons</small><strong id="newsDraft">—</strong></div></article><article><span class="news-stat-icon archived">◷</span><div><small>Archivés</small><strong id="newsArchived">—</strong></div></article></div>
+<div class="news-editor" id="newsEditor"><div class="news-editor-heading"><div><span class="news-eyebrow">ÉDITEUR DE CONTENU</span><h3 id="articleEditorTitle">Rédiger une actualité</h3><p>Les champs marqués d’un astérisque sont obligatoires.</p></div><span class="news-editor-mark">IMBS / NEWSROOM</span></div>
+<form id="articleForm" class="news-form"><input type="hidden" name="id"><div class="news-form-grid">
+<label class="news-field news-span-2">Titre de l’actualité <b>*</b><input class="field" name="title" required minlength="3" maxlength="180" placeholder="Ex. IMBS GROUP lance un nouveau projet"></label>
+<label class="news-field">Catégorie<select class="field" name="category_id" id="articleCategory"><option value="">Sans catégorie</option></select></label>
+<label class="news-field">Statut de publication<select class="field" name="status"><option value="draft">Brouillon</option><option value="published">Publié</option><option value="archived">Archivé</option></select></label>
+<label class="news-field news-span-2">Résumé<textarea class="field" name="excerpt" rows="3" maxlength="400" placeholder="Un résumé court pour présenter l’article…"></textarea><small>400 caractères maximum.</small></label>
+<label class="news-field news-span-2">Contenu de l’article <b>*</b><textarea class="field news-body-input" name="body" rows="10" required placeholder="Rédigez le contenu complet de votre actualité…"></textarea></label>
+<label class="news-field">Importer une image de couverture<input class="field" name="cover" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · 5 Mo maximum.</small></label>
+<label class="news-field">Ou URL de l’image<input class="field" name="cover_image_url" type="url" placeholder="https://…"></label>
+<div class="news-cover-preview news-span-2" id="articleCoverPreview"><div class="news-cover-empty"><span>▧</span><p>Aucune image de couverture sélectionnée</p></div></div>
+</div><div class="news-form-actions"><span id="articleFormMessage" role="status"></span><div><button class="btn btn-light" id="resetArticle" type="button">Réinitialiser</button><button class="btn btn-primary" id="saveArticle" type="submit">Enregistrer l’actualité</button></div></div></form></div>
+<div class="news-library"><div class="news-library-heading"><div><span class="news-eyebrow">BIBLIOTHÈQUE ÉDITORIALE</span><h3>Vos actualités</h3><p>Retrouvez et gérez les articles enregistrés.</p></div><span class="news-library-count" id="newsLibraryCount">0 article</span></div>
+<div class="news-toolbar"><label class="news-search"><span>⌕</span><input id="articlesSearch" type="search" placeholder="Rechercher un titre, un résumé…"></label><select class="field news-filter" id="articlesStatusFilter"><option value="all">Tous les statuts</option><option value="published">Publiés</option><option value="draft">Brouillons</option><option value="archived">Archivés</option></select></div>
+<div id="articlesList" class="news-grid"><div class="news-empty">Chargement des actualités…</div></div></div></section>''<section id="view-categories" class="hidden-view bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Catégories d’actualités</h2><form id="categoryForm" class="flex flex-col sm:flex-row gap-3 mb-5"><input class="field" name="name" required placeholder="Nom de la catégorie"><button class="btn btn-primary">Ajouter</button></form><div id="categoriesList" class="space-y-2">Chargement…</div></section>',
 '<section id="view-logs" class="hidden-view bg-white rounded-xl border p-5"><div class="flex justify-between items-center mb-4"><div><h2 class="font-bold text-lg">Journal d’activité</h2><p class="text-sm text-slate-500">Historique des opérations enregistrées dans l’administration.</p></div><button id="reloadLogs" class="btn btn-light">Actualiser</button></div><div id="logsList" class="overflow-x-auto">Chargement…</div></section>'
 ];
 extraViews.forEach(html=>{const id=html.match(/id="(view-[^"]+)"/)[1];if(!document.getElementById(id))host.insertAdjacentHTML('beforeend',html)});
@@ -395,26 +410,73 @@ $('#categoriesList')?.addEventListener('click',async e=>{
  const {error}=await db.from('article_categories').delete().eq('id',b.dataset.id);
  toast(error?error.message:'Catégorie supprimée');if(!error){loadCategories();loadArticles()}
 });
-async function loadArticles(){
+let articleRows=[];
+const articleStatusLabels={published:'Publié',draft:'Brouillon',archived:'Archivé'};
+let articlePreviewObjectUrl=null;
+function setArticleCoverPreview(url){
+ const box=$('#articleCoverPreview');if(!box)return;
+ box.innerHTML=url?'<img src="'+esc(url)+'" alt="Aperçu de la couverture"><span class="news-preview-label">APERÇU DE COUVERTURE</span>':'<div class="news-cover-empty"><span>▧</span><p>Aucune image de couverture sélectionnée</p></div>';
+}
+function renderArticles(){
  const box=$('#articlesList');if(!box)return;
+ const q=String($('#articlesSearch')?.value||'').trim().toLocaleLowerCase('fr');
+ const status=$('#articlesStatusFilter')?.value||'all';
+ const filtered=articleRows.filter(a=>(status==='all'||a.status===status)&&(!q||[a.title,a.excerpt,a.body,a.article_categories?.name].join(' ').toLocaleLowerCase('fr').includes(q)));
+ const count=(s)=>articleRows.filter(a=>a.status===s).length;
+ $('#newsTotal').textContent=articleRows.length;$('#newsPublished').textContent=count('published');$('#newsDraft').textContent=count('draft');$('#newsArchived').textContent=count('archived');
+ $('#newsLibraryCount').textContent=filtered.length+' article'+(filtered.length>1?'s':'');
+ box.innerHTML=filtered.map(a=>'<article class="news-card"><div class="news-card-image">'+(a.cover_image_url?'<img src="'+esc(a.cover_image_url)+'" alt="'+esc(a.title)+'" loading="lazy">':'<div class="news-card-no-image"><span>IMBS</span><small>ACTUALITÉS</small></div>')+'<span class="news-status news-status-'+esc(a.status)+'">'+esc(articleStatusLabels[a.status]||a.status)+'</span></div><div class="news-card-content"><div class="news-card-meta"><span>'+esc(a.article_categories?.name||'Sans catégorie')+'</span><time>'+((a.published_at||a.created_at)?new Date(a.published_at||a.created_at).toLocaleDateString('fr-FR'):'Date non définie')+'</time></div><h4>'+esc(a.title)+'</h4><p>'+esc(a.excerpt||String(a.body||'').slice(0,150))+'</p><div class="news-card-actions"><button type="button" class="btn btn-light edit-article" data-id="'+esc(a.id)+'">✎ Modifier</button><button type="button" class="btn btn-light news-delete delete-article" data-id="'+esc(a.id)+'">Supprimer</button></div></div></article>').join('')||'<div class="news-empty"><span>▤</span><b>Aucune actualité trouvée</b><p>Modifiez votre recherche ou créez une nouvelle actualité.</p></div>';
+}
+async function loadArticles(){
+ const box=$('#articlesList');if(!box)return;box.innerHTML='<div class="news-empty">Chargement des actualités…</div>';
  const {data,error}=await db.from('articles').select('*,article_categories(name)').order('created_at',{ascending:false});
- if(error){box.textContent=error.message;return}
- box.innerHTML=(data||[]).map(a=>'<article class="border rounded-lg p-4 flex flex-col md:flex-row gap-4"><div class="flex-1"><div class="flex flex-wrap gap-2 text-xs mb-2"><span class="status">'+esc(a.status)+'</span><span class="status">'+esc(a.article_categories?.name||'Sans catégorie')+'</span></div><h3 class="font-bold">'+esc(a.title)+'</h3><p class="text-sm text-slate-500 mt-1">'+esc(a.excerpt||'')+'</p><p class="text-xs text-slate-400 mt-2">'+new Date(a.created_at).toLocaleString('fr-FR')+'</p></div><div class="flex gap-2 items-start"><button class="btn btn-light edit-article" data-id="'+a.id+'">Modifier</button><button class="btn btn-light text-red-700 delete-article" data-id="'+a.id+'">Supprimer</button></div></article>').join('')||'<p class="text-slate-500">Aucune actualité enregistrée.</p>';
- box.querySelectorAll('.edit-article').forEach(b=>b.onclick=()=>{const a=data.find(x=>x.id===b.dataset.id),form=$('#articleForm');['id','title','category_id','excerpt','body','cover_image_url','status'].forEach(k=>{if(form.elements[k])form.elements[k].value=a[k]??''});form.scrollIntoView({behavior:'smooth'})});
+ if(error){box.innerHTML='<div class="news-empty news-error">Impossible de charger les actualités : '+esc(error.message)+'</div>';return}
+ articleRows=data||[];renderArticles();
+}
+function resetArticleForm(){
+ const f=$('#articleForm');if(!f)return;f.reset();f.elements.id.value='';$('#articleEditorTitle').textContent='Rédiger une actualité';$('#saveArticle').textContent='Enregistrer l’actualité';$('#articleFormMessage').textContent='';setArticleCoverPreview('');
+ if(articlePreviewObjectUrl){URL.revokeObjectURL(articlePreviewObjectUrl);articlePreviewObjectUrl=null}
+}
+function editArticle(id){
+ const a=articleRows.find(x=>x.id===id);if(!a)return;const f=$('#articleForm');
+ ['id','title','category_id','excerpt','body','cover_image_url','status'].forEach(k=>{if(f.elements[k])f.elements[k].value=a[k]??''});
+ $('#articleEditorTitle').textContent='Modifier l’actualité';$('#saveArticle').textContent='Enregistrer les modifications';$('#articleFormMessage').textContent='Modification de : '+a.title;setArticleCoverPreview(a.cover_image_url||'');
+ $('#newsEditor').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('#articleForm')?.addEventListener('submit',async e=>{
- e.preventDefault();const form=e.currentTarget,fd=new FormData(form),title=String(fd.get('title')).trim();let cover=fd.get('cover_image_url')||null;const file=fd.get('cover');
- if(file&&file.size){const path='articles/'+Date.now()+'-'+slugify(file.name);const {error:uploadError}=await db.storage.from(ASSET_BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(uploadError){toast('Image : '+uploadError.message);return}cover=db.storage.from(ASSET_BUCKET).getPublicUrl(path).data.publicUrl}
- const status=fd.get('status'),payload={title,slug:slugify(title)+'-'+Date.now().toString().slice(-5),excerpt:fd.get('excerpt'),body:fd.get('body'),category_id:fd.get('category_id')||null,cover_image_url:cover,status,published_at:status==='published'?new Date().toISOString():null,updated_at:new Date().toISOString(),author_id:(await db.auth.getUser()).data.user?.id||null};
- const id=fd.get('id');const result=id?await db.from('articles').update(payload).eq('id',id):await db.from('articles').insert(payload);
- toast(result.error?result.error.message:'Actualité enregistrée');if(!result.error){form.reset();form.elements.id.value='';loadArticles()}
+ e.preventDefault();const form=e.currentTarget,fd=new FormData(form),button=$('#saveArticle'),message=$('#articleFormMessage');
+ const title=String(fd.get('title')||'').trim(),body=String(fd.get('body')||'').trim(),id=String(fd.get('id')||'');
+ if(!title||!body){message.textContent='Le titre et le contenu sont obligatoires.';return}
+ button.disabled=true;button.textContent='Enregistrement…';message.textContent='Enregistrement en cours…';
+ try{
+  let cover=String(fd.get('cover_image_url')||'').trim()||null;const file=fd.get('cover');
+  if(file&&file.size){
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Image invalide : JPG, PNG ou WebP de 5 Mo maximum.');
+   const path='articles/'+Date.now()+'-'+slugify(file.name);const {error:uploadError}=await db.storage.from(ASSET_BUCKET).upload(path,file,{upsert:true,contentType:file.type});
+   if(uploadError)throw new Error('Téléversement de l’image : '+uploadError.message);
+   cover=db.storage.from(ASSET_BUCKET).getPublicUrl(path).data.publicUrl;
+  }else if(id&&!cover){cover=articleRows.find(a=>a.id===id)?.cover_image_url||null}
+  const old=articleRows.find(a=>a.id===id);
+  const status=String(fd.get('status')||'draft');
+  const payload={title,slug:old?.slug||slugify(title)+'-'+Date.now().toString().slice(-5),excerpt:String(fd.get('excerpt')||'').trim(),body,category_id:String(fd.get('category_id')||'')||null,cover_image_url:cover,status,published_at:status==='published'?(old?.published_at||new Date().toISOString()):null,updated_at:new Date().toISOString(),author_id:(await db.auth.getUser()).data.user?.id||null};
+  const result=id?await db.from('articles').update(payload).eq('id',id):await db.from('articles').insert(payload);
+  if(result.error)throw new Error(result.error.message);
+  toast(id?'Actualité mise à jour':'Actualité enregistrée');resetArticleForm();await loadArticles();
+ }catch(err){message.textContent='Échec : '+err.message;toast('Enregistrement impossible : '+err.message)}
+ finally{button.disabled=false;if($('#articleForm'))button.textContent=$('#articleForm').elements.id.value?'Enregistrer les modifications':'Enregistrer l’actualité'}
 });
 $('#articlesList')?.addEventListener('click',async e=>{
+ const edit=e.target.closest('.edit-article');if(edit){editArticle(edit.dataset.id);return}
  const b=e.target.closest('.delete-article');if(!b)return;if(!confirm('Supprimer définitivement cette actualité ?'))return;
- const {error}=await db.from('articles').delete().eq('id',b.dataset.id);toast(error?error.message:'Actualité supprimée');if(!error)loadArticles();
+ const {error}=await db.from('articles').delete().eq('id',b.dataset.id);toast(error?error.message:'Actualité supprimée');if(!error)await loadArticles();
 });
-$('#resetArticle')?.addEventListener('click',()=>{const f=$('#articleForm');f.reset();f.elements.id.value=''});
-$('#reloadArticles')?.addEventListener('click',loadArticles);
+$('#articlesSearch')?.addEventListener('input',renderArticles);
+$('#articlesStatusFilter')?.addEventListener('change',renderArticles);
+$('#newArticle')?.addEventListener('click',()=>{resetArticleForm();$('#newsEditor').scrollIntoView({behavior:'smooth',block:'start'});$('#articleForm').elements.title.focus()});
+$('#articleCoverPreview')?.addEventListener('click',()=>$('#articleForm')?.elements.cover.click());
+$('#articleForm')?.elements.cover?.addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){toast('Choisissez une image JPG, PNG ou WebP de 5 Mo maximum.');e.target.value='';return}if(articlePreviewObjectUrl)URL.revokeObjectURL(articlePreviewObjectUrl);articlePreviewObjectUrl=URL.createObjectURL(file);setArticleCoverPreview(articlePreviewObjectUrl)});
+$('#articleForm')?.elements.cover_image_url?.addEventListener('input',e=>{if(e.target.value.trim())setArticleCoverPreview(e.target.value.trim())});
+$('#resetArticle')?.addEventListener('click',resetArticleForm);
 $('#reloadLogs')?.addEventListener('click',loadLogs);
 async function loadLogs(){
  const box=$('#logsList');if(!box)return;const {data,error}=await db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(100);
