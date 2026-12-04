@@ -202,7 +202,7 @@ async function loadAdminProfile(user,role){
  const put=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
  put('adminDisplayName',fullName||'Administrateur');
  const avatarUrl=user.user_metadata?.avatar_url||'';
- const paintAvatar=(id)=>{const el=$('#'+id);if(!el)return;if(avatarUrl){el.textContent='';const img=document.createElement('img');img.src=avatarUrl;img.alt='Photo de profil';img.className='w-full h-full object-cover';el.appendChild(img)}else{el.textContent=initials}};
+ const paintAvatar=(id)=>{const el=$('#'+id);if(!el)return;if(avatarUrl){el.textContent='';const img=document.createElement('img');img.src=avatarUrl;img.alt='Photo de profil';img.className='w-full h-full object-cover rounded-full';el.appendChild(img)}else{el.textContent=initials}};
  paintAvatar('adminAvatar');paintAvatar('profileAvatar');
  put('profileNamePreview',fullName||'Administrateur');put('profileRolePreview',roleLabel);put('profileEmailPreview',email);const emailField=$('#profileEmailField');if(emailField)emailField.value=email;
  const form=$('#profileForm');if(form){form.elements.full_name.value=fullName;form.elements.phone.value=phone}
