@@ -114,7 +114,14 @@ const contentDefaults={
  projects_kicker:'Nos réalisations',projects_title:'Des projets concrets, des engagements tenus.',projects_description:'Découvrez une sélection de projets publiés par notre équipe.',
  cta_kicker:'Votre prochain projet',cta_title:'Construisons ensemble une solution adaptée à vos besoins.',
  contact_kicker:'Contact',contact_title:'Parlons de votre projet.',contact_description:'Notre équipe est à votre écoute pour étudier votre demande et vous orienter vers la solution appropriée.',
- address:'Hamdallaye, Conakry\nRépublique de Guinée',phones:'+224 629 12 12 49\n+224 626 97 92 75\n+224 622 27 66 42\n+224 620 47 91 50\n+224 626 51 64 62',emails:'contact@imbsgroup.com\nmorynabe2010@gmail.com\nmorynabe2010@yahoo.fr',footer_slogan:'Un partenaire. Des solutions multiples.'
+ address:'Hamdallaye, Conakry
+République de Guinée',phones:'+224 629 12 12 49
++224 626 97 92 75
++224 622 27 66 42
++224 620 47 91 50
++224 626 51 64 62',emails:'contact@imbsgroup.com
+morynabe2010@gmail.com
+morynabe2010@yahoo.fr',footer_slogan:'Un partenaire. Des solutions multiples.'
 };
 async function loadContent(){
  const form=$('#contentForm');if(!form)return;
@@ -146,7 +153,8 @@ const extraNav = [
   ['categories','tags','Catégories'],
   ['logs','history','Journal d’activité']
 ];
-let activeProfileUser=null;\nconst nav = document.querySelector('aside nav');
+let activeProfileUser=null;
+const nav = document.querySelector('aside nav');
 extraNav.forEach(([view,icon,label])=>{
   if(!nav.querySelector('[data-view="'+view+'"]')){
     const b=document.createElement('button');
@@ -170,11 +178,13 @@ navigate = function(view){
   const target=$('#view-'+view);if(target)target.classList.remove('hidden-view');
   document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   $('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',profile:'Mon profil',articles:'Actualités',categories:'Catégories',logs:'Journal d’activité'})[view]||view;
-  if(view==='profile'&&activeProfileUser)loadAdminProfile(activeProfileUser,currentAdminRole);\n  if(view==='articles'){loadCategories();loadArticles()}
+  if(view==='profile'&&activeProfileUser)loadAdminProfile(activeProfileUser,currentAdminRole);
+  if(view==='articles'){loadCategories();loadArticles()}
   if(view==='categories')loadCategories();
   if(view==='logs')loadLogs();
 };
-nav.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)navigate(b.dataset.view)});\ndocument.querySelector('[data-open-settings]')?.addEventListener('click',()=>navigate('settings'));
+nav.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)navigate(b.dataset.view)});
+document.querySelector('[data-open-settings]')?.addEventListener('click',()=>navigate('settings'));
 
 async function loadAdminProfile(user,role){
  activeProfileUser=user;
@@ -183,8 +193,8 @@ async function loadAdminProfile(user,role){
  const fullName=data?.full_name||user.user_metadata?.full_name||user.user_metadata?.name||'';
  const phone=data?.phone||user.user_metadata?.phone||'';
  const email=user.email||'';
- const initials=(fullName||email||'IM').trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'IM';
- const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Utilisateur'};
+ const initials=(fullName||email||'IM').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'IM';
+ const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Éditeur'};
  const roleLabel=roleLabels[role]||role||'Administrateur';
  const put=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
  put('adminDisplayName',fullName||'Administrateur');put('adminAvatar',initials);
@@ -209,7 +219,8 @@ $('#profileForm')?.addEventListener('submit',async e=>{
  message.textContent='Profil mis à jour avec succès.';toast('Votre profil a été mis à jour.');
 });
 document.querySelector('[data-open-settings]')?.addEventListener('click',()=>navigate('settings'));
-\nasync function loadCategories(){
+
+async function loadCategories(){
  const {data,error}=await db.from('article_categories').select('*').order('name');
  if(error){if($('#categoriesList'))$('#categoriesList').textContent=error.message;return}
  const rows=data||[];
