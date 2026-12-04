@@ -5,7 +5,43 @@
 .dashboard-status-track{height:8px;background:#edf1f5;border-radius:99px;overflow:hidden}
 .dashboard-status-fill{height:100%;border-radius:99px;background:#124b78}
 .dashboard-status-row{display:grid;grid-template-columns:86px minmax(0,1fr) 28px;gap:10px;align-items:center}
-.navitem{color:#64748b;transition:background .18s ease,color .18s ease,transform .18s ease}.navitem:hover{background:#f1f5f9;color:#092746;transform:translateX(2px)}.navitem.active{background:#eaf0f6;color:#092746;font-weight:700;box-shadow:inset 3px 0 0 #d6a84f}.navitem.active i{color:#124b78}body.sidebar-open{overflow:hidden}@media(min-width:1024px){#sidebarBackdrop{display:none!important}}\n</style></head>
+.navitem{color:#64748b;transition:background .18s ease,color .18s ease,transform .18s ease}.navitem:hover{background:#f1f5f9;color:#092746;transform:translateX(2px)}.navitem.active{background:#eaf0f6;color:#092746;font-weight:700;box-shadow:inset 3px 0 0 #d6a84f}.navitem.active i{color:#124b78}body.sidebar-open{overflow:hidden}@media(min-width:1024px){#sidebarBackdrop{display:none!important}}\n
+/* Animations premium du tableau de bord */
+#view-overview{animation:dashboardFade .55s ease both}
+#view-overview>div:first-child{animation:dashboardRise .55s cubic-bezier(.2,.75,.25,1) both}
+#view-overview .grid>article{animation:dashboardRise .6s cubic-bezier(.2,.75,.25,1) both;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+#view-overview .grid>article:hover{transform:translateY(-4px);box-shadow:0 16px 35px rgba(9,39,70,.09);border-color:#cbd5e1}
+#view-overview .grid>article:nth-child(1){animation-delay:.05s}
+#view-overview .grid>article:nth-child(2){animation-delay:.10s}
+#view-overview .grid>article:nth-child(3){animation-delay:.15s}
+#view-overview .grid>article:nth-child(4){animation-delay:.20s}
+#view-overview .grid>article:nth-child(5){animation-delay:.25s}
+#view-overview .grid>article:nth-child(6){animation-delay:.30s}
+#view-overview .grid>article:nth-child(7){animation-delay:.18s}
+#view-overview .grid>article:nth-child(8){animation-delay:.24s}
+#view-overview .grid>article:nth-child(9){animation-delay:.30s}
+#view-overview .grid>article:nth-child(10){animation-delay:.36s}
+#view-overview [id^="kpi"]{font-variant-numeric:tabular-nums;transition:color .25s ease}
+.dashboard-bar{transform:scaleY(0);transform-origin:bottom;animation:dashboardBarGrow .85s cubic-bezier(.2,.8,.2,1) forwards;transition:filter .2s ease}
+.dashboard-bar:hover{filter:brightness(1.25)}
+.dashboard-status-fill{width:0;animation:dashboardStatusGrow .9s cubic-bezier(.2,.8,.2,1) .2s forwards}
+#recentQuotes tbody tr{animation:dashboardRowIn .4s ease both}
+#recentQuotes tbody tr:nth-child(2){animation-delay:.06s}
+#recentQuotes tbody tr:nth-child(3){animation-delay:.12s}
+#recentQuotes tbody tr:nth-child(4){animation-delay:.18s}
+#recentQuotes tbody tr:nth-child(5){animation-delay:.24s}
+#view-overview [data-goto]{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+#view-overview [data-goto]:hover{transform:translateX(4px);border-color:#b8c8d8;background:#f8fafc}
+#refreshDashboard{transition:transform .2s ease,background .2s ease}
+#refreshDashboard:hover{transform:translateY(-1px)}
+#refreshDashboard:active{transform:scale(.97)}
+@keyframes dashboardFade{from{opacity:0}to{opacity:1}}
+@keyframes dashboardRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dashboardBarGrow{to{transform:scaleY(1)}}
+@keyframes dashboardStatusGrow{to{width:var(--status-width,100%)}}
+@keyframes dashboardRowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#view-overview,#view-overview *,#recentQuotes tbody tr{animation:none!important;transition:none!important;transform:none!important}}
+</style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="loginView" class="min-h-screen flex items-center justify-center p-5"><div class="w-full max-w-md bg-white rounded-xl shadow-xl p-8"><div class="flex items-center gap-3 mb-8"><img src="assets/imbs-logo.svg" class="w-16 h-12 object-contain" alt="IMBS"><div><h1 class="font-extrabold text-xl text-imbs-navy">IMBS GROUP</h1><p class="text-xs text-slate-500 tracking-widest">ESPACE ADMINISTRATEUR</p></div></div><h2 class="text-2xl font-bold text-imbs-navy">Connexion sécurisée</h2><p class="text-sm text-slate-500 mt-2 mb-6">Connectez-vous avec votre compte administrateur.</p><form id="loginForm" class="space-y-4"><label class="block text-sm font-semibold">Adresse e-mail<input class="field mt-2" type="email" name="email" autocomplete="username" required placeholder="nom@exemple.com"></label><label class="block text-sm font-semibold">Mot de passe<input class="field mt-2" type="password" name="password" autocomplete="current-password" required></label><button class="btn btn-primary w-full" type="submit">Se connecter</button></form><button id="resetPassword" type="button" class="text-sm text-imbs-blue font-semibold mt-5">Mot de passe oublié ?</button><p id="loginMessage" class="text-sm mt-4 text-red-600" role="status"></p><a href="./" class="block text-sm text-slate-500 mt-6">← Retour au site public</a></div></div>
 <div id="recoveryView" class="hidden-view min-h-screen flex items-center justify-center p-5"><div class="w-full max-w-md bg-white rounded-xl shadow-xl p-8"><h1 class="font-extrabold text-2xl text-imbs-navy">Réinitialiser le mot de passe</h1><p class="text-sm text-slate-500 mt-2 mb-6">Choisissez un nouveau mot de passe pour votre compte administrateur.</p><form id="recoveryForm" class="space-y-4"><label class="block text-sm font-semibold">Nouveau mot de passe<input class="field mt-2" type="password" name="password" autocomplete="new-password" minlength="12" required></label><label class="block text-sm font-semibold">Confirmer le mot de passe<input class="field mt-2" type="password" name="confirmPassword" autocomplete="new-password" minlength="12" required></label><button class="btn btn-primary w-full" type="submit">Enregistrer le nouveau mot de passe</button></form><p id="recoveryMessage" class="text-sm mt-4 text-red-600" role="status"></p><button id="backToLogin" class="text-sm text-imbs-blue font-semibold mt-5">← Retour à la connexion</button></div></div>
