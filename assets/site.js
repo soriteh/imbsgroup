@@ -18,6 +18,20 @@ form?.addEventListener('submit',async e=>{
 });
 async function showProjects(){const root=document.getElementById('publicProjects');if(!root)return;const {data,error}=await supabase.from('site_projects').select('title,category,description,image_url,location').eq('published',true).order('created_at',{ascending:false}).limit(9);if(error){root.innerHTML='<p class="text-slate-500">Les réalisations seront bientôt disponibles.</p>';return}if(!data?.length){root.innerHTML='<p class="text-slate-500">Nos réalisations seront publiées prochainement.</p>';return}root.innerHTML=data.map(p=>'<article class="border border-slate-200 rounded-sm overflow-hidden shadow-sm"><img src="'+clean(p.image_url||'https://placehold.co/800x500?text=IMBS+GROUP')+'" alt="'+clean(p.title)+'" loading="lazy" class="w-full h-56 object-cover"><div class="p-6"><p class="text-xs font-bold uppercase tracking-widest text-imbs-blue">'+clean(p.category||'Projet IMBS GROUP')+'</p><h3 class="text-xl font-extrabold text-imbs-navy mt-2">'+clean(p.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(p.description||'')+'</p>'+(p.location?'<p class="text-xs text-slate-500 mt-4">📍 '+clean(p.location)+'</p>':'')+'</div></article>').join('')}
 showProjects();
+async function showNews(){
+ const root=document.getElementById('publicNews');if(!root)return;
+ const {data,error}=await supabase.from('articles').select('title,slug,excerpt,body,cover_image_url,published_at').eq('status','published').order('published_at',{ascending:false}).limit(6);
+ if(error){root.innerHTML='<p class="text-slate-500">Les actualités ne sont pas disponibles pour le moment.</p>';return}
+ if(!data?.length){root.innerHTML='<p class="text-slate-500">Aucune actualité publiée pour le moment.</p>';return}
+ root.innerHTML=data.map(article=>{
+  const summary=article.excerpt||String(article.body||'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,180);
+  const date=article.published_at?new Date(article.published_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}):'';
+  return '<article class="reveal bg-white border border-slate-200 rounded-sm overflow-hidden shadow-sm"><img src="'+clean(article.cover_image_url||'https://placehold.co/900x560?text=IMBS+GROUP')+'" alt="'+clean(article.title)+'" loading="lazy" class="w-full h-52 object-cover"><div class="p-6">'+(date?'<p class="text-xs font-semibold text-imbs-blue">'+clean(date)+'</p>':'')+'<h3 class="text-xl font-extrabold text-imbs-navy mt-2">'+clean(article.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(summary)+'</p><a href="#contact" class="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-imbs-blue hover:text-imbs-navy">En savoir plus <span aria-hidden="true">→</span></a></div></article>';
+ }).join('');
+ root.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+}
+showNews();
+
 /* Chargement des textes administrables depuis Supabase */
 async function loadHomepageContent(){
  const {data,error}=await supabase.from('site_content').select('content_value').eq('content_key','homepage').maybeSingle();
