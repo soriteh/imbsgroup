@@ -28,7 +28,7 @@ async function loadHomepageContent(){
  setText('#domaines .max-w-2xl > p:last-child',c.domains_description);
  setText('#apropos .section-kicker',c.about_kicker);
  setText('#apropos h2',c.about_title);
- const aboutPs=document.querySelectorAll('#apropos .lg\\:pl-5 > p.leading-8');
+ const aboutPs=document.querySelectorAll('#apropos [class~="lg:pl-5"] > p.leading-8');
  if(aboutPs[0]&&c.about_paragraph1)aboutPs[0].textContent=c.about_paragraph1;
  if(aboutPs[1]&&c.about_paragraph2)aboutPs[1].textContent=c.about_paragraph2;
  setText('#apropos .absolute p.mt-2',c.about_commitment);
@@ -42,7 +42,7 @@ async function loadHomepageContent(){
  setText('#contact .max-w-2xl > p:last-child',c.contact_description);
  const contactGroups=document.querySelectorAll('#contact .reveal.space-y-7 > div');
  if(contactGroups[0]&&c.address){const p=contactGroups[0].querySelector('p');if(p)p.textContent=c.address}
- if(contactGroups[1]&&c.phones){const box=contactGroups[1].querySelector('div.mt-1');if(box)box.innerHTML=String(c.phones).split(/\\r?\\n/).filter(Boolean).map(n=>'<p><a href="tel:'+n.replace(/[^+0-9]/g,'')+'">'+clean(n)+'</a></p>').join('')}
+ if(contactGroups[1]&&c.phones){const box=contactGroups[1].querySelector('div.mt-1');if(box)box.innerHTML=String(c.phones) .split(/\r?\n/).filter(Boolean).map(n=>'<p><a href="tel:'+n.replace(/[^+0-9]/g,'')+'">'+clean(n)+'</a></p>').join('')}
  if(contactGroups[2]&&c.emails){const box=contactGroups[2].querySelector('div.mt-1');if(box)box.innerHTML=String(c.emails).split(/\\r?\\n/).filter(Boolean).map(m=>'<p><a href="mailto:'+clean(m)+'">'+clean(m)+'</a></p>').join('')}
  setText('footer .text-xs.text-slate-400.mt-1',c.footer_slogan);
 }
