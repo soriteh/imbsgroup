@@ -82,6 +82,7 @@
 <button class="navitem w-full flex items-center gap-3 text-left px-3 py-3 rounded-xl text-sm" data-view="content"><i data-lucide="file-pen-line" class="w-5 h-5 shrink-0"></i><span>Contenus du site</span></button>
 <button class="navitem w-full flex items-center gap-3 text-left px-3 py-3 rounded-xl text-sm" data-view="logs"><i data-lucide="history" class="w-5 h-5 shrink-0"></i><span>Journal d’activité</span></button>
 <div class="pt-5 pb-2 px-3"><p class="text-[10px] uppercase tracking-[.16em] font-bold text-slate-400">Configuration</p></div>
+<button id="usersNav" class="navitem w-full flex items-center gap-3 text-left px-3 py-3 rounded-xl text-sm hidden" data-view="users"><i data-lucide="users" class="w-5 h-5 shrink-0"></i><span>Utilisateurs</span></button>
 <button class="navitem w-full flex items-center gap-3 text-left px-3 py-3 rounded-xl text-sm" data-view="settings"><i data-lucide="settings" class="w-5 h-5 shrink-0"></i><span>Paramètres</span></button></nav>
 <div class="p-4 border-t border-slate-100 bg-slate-50/70 shrink-0"><div class="flex items-center gap-3 mb-3 min-w-0"><div class="w-9 h-9 rounded-full bg-imbs-navy text-white grid place-items-center text-xs font-bold shrink-0">IM</div><div class="min-w-0"><p class="text-xs font-bold text-slate-700">Administrateur</p><p id="adminEmail" class="text-[11px] text-slate-500 truncate"></p></div></div><button id="logoutBtn" class="btn btn-light w-full flex items-center justify-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i>Déconnexion</button></div></aside>
 <main class="lg:ml-72 min-h-screen"><header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-5 lg:px-8 py-4 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><button id="openSidebar" class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 text-imbs-navy grid place-items-center shrink-0" aria-label="Ouvrir le menu" aria-expanded="false"><i data-lucide="menu" class="w-5 h-5"></i></button><div class="min-w-0"><p class="text-[10px] sm:text-xs uppercase tracking-widest text-slate-500">Espace de gestion</p><h1 id="pageTitle" class="text-xl sm:text-2xl font-extrabold text-imbs-navy truncate">Vue d’ensemble</h1></div></div><a href="./" target="_blank" class="btn btn-light text-xs sm:text-sm whitespace-nowrap">Voir le site ↗</a></header><div class="p-5 lg:p-8 max-w-7xl mx-auto">
@@ -156,6 +157,28 @@
 <div class="flex flex-wrap gap-3 pt-2"><button class="btn btn-primary" type="submit">Enregistrer les modifications</button><button class="btn btn-light" id="reloadContent" type="button">Recharger les contenus</button><a href="./" target="_blank" class="btn btn-light">Prévisualiser le site ↗</a></div>
 </form></div>
 <div class="bg-white rounded-xl border p-5"><h3 class="font-bold mb-2">Clé de contenu utilisée</h3><p class="text-sm text-slate-600">Les champs de cette page sont regroupés dans <code>site_content</code> sous la clé <code>homepage</code>. Les données existantes ne sont pas supprimées.</p></div>
+</section>
+<section id="view-users" class="hidden-view space-y-6">
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-imbs-blue">Administration des accès</p><h2 class="text-2xl font-extrabold text-imbs-navy mt-1">Utilisateurs</h2><p class="text-sm text-slate-500 mt-1">Invitez les membres de l’équipe et gérez leurs autorisations d’accès.</p></div><button id="reloadUsers" class="btn btn-light">↻ Actualiser</button></div>
+<div class="grid sm:grid-cols-3 gap-4">
+<article class="bg-white rounded-xl border p-5"><p class="text-xs text-slate-500">Comptes administrateurs</p><p id="usersCount" class="text-3xl font-extrabold text-imbs-navy mt-2">—</p></article>
+<article class="bg-white rounded-xl border p-5"><p class="text-xs text-slate-500">Comptes actifs</p><p id="usersActiveCount" class="text-3xl font-extrabold text-emerald-700 mt-2">—</p></article>
+<article class="bg-white rounded-xl border p-5"><p class="text-xs text-slate-500">Super administrateurs actifs</p><p id="usersSuperCount" class="text-3xl font-extrabold text-imbs-blue mt-2">—</p></article>
+</div>
+<div class="bg-white rounded-xl border p-5 lg:p-6">
+<div class="flex items-center gap-2 mb-4"><i data-lucide="user-plus" class="w-5 h-5 text-imbs-blue"></i><h3 class="font-bold text-imbs-navy">Inviter un utilisateur</h3></div>
+<p class="text-sm text-slate-500 mb-4">Une invitation sera envoyée par e-mail. Le membre devra définir son mot de passe pour accéder à l’espace d’administration.</p>
+<form id="inviteUserForm" class="grid md:grid-cols-4 gap-3">
+<label class="text-sm font-semibold md:col-span-1">Nom complet<input class="field mt-1" name="full_name" required maxlength="120" placeholder="Nom et prénom"></label>
+<label class="text-sm font-semibold md:col-span-1">Adresse e-mail<input class="field mt-1" name="email" type="email" required placeholder="nom@exemple.com"></label>
+<label class="text-sm font-semibold md:col-span-1">Rôle<select class="field mt-1" name="role"><option value="editor">Utilisateur</option><option value="admin">Administrateur</option><option value="super_admin">Super administrateur</option></select></label>
+<div class="flex items-end"><button class="btn btn-primary w-full" type="submit">Envoyer l’invitation</button></div>
+</form><p id="inviteUserMessage" class="text-xs text-slate-500 mt-3" role="status"></p>
+</div>
+<div class="bg-white rounded-xl border p-5 lg:p-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4"><div><h3 class="font-bold text-imbs-navy">Comptes et autorisations</h3><p class="text-xs text-slate-500 mt-1">Seuls les comptes administrateurs enregistrés sont affichés.</p></div><input id="usersSearch" class="field sm:max-w-xs" type="search" placeholder="Rechercher un nom ou e-mail…"></div>
+<div id="usersList" class="overflow-x-auto"><p class="text-sm text-slate-400">Chargement des utilisateurs…</p></div>
+</div>
 </section>
 <section id="view-settings" class="hidden-view space-y-6">
 <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-imbs-blue">Configuration générale</p><h2 class="text-2xl font-extrabold text-imbs-navy mt-1">Paramètres</h2><p class="text-sm text-slate-500 mt-1">Gérez votre compte administrateur et les paramètres publics du site.</p></div><span class="status inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Session administrateur</span></div>
