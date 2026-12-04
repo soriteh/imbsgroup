@@ -328,6 +328,71 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
 @media(max-width:600px){.quote-page-heading{padding:18px}.quote-page-heading h2{font-size:23px}.quote-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quote-summary-grid article{padding:12px;gap:9px}.quote-summary-icon{width:32px;height:32px}.quote-summary-grid strong{font-size:20px}.quote-toolbar{padding:16px}.quote-filters{display:grid;grid-template-columns:1fr 1fr}.quote-search{grid-column:1/-1;width:100%;min-height:40px}.quote-filters select{width:100%;min-width:0}.quote-table-foot{flex-direction:column}.quote-detail-grid{grid-template-columns:1fr}.quote-detail-content{padding:16px}.quote-modal-head{padding:17px}}
 @media(prefers-reduced-motion:reduce){.quote-management *{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Réalisations — gestion portfolio Corporate Premium */
+.projects-management{--project-ink:#102a43;--project-line:#e5ebf2;color:var(--project-ink)}
+.projects-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:23px 25px;border:1px solid var(--project-line);border-radius:16px;background:linear-gradient(115deg,#fff 0%,#fff 68%,#f6f8fb 100%);box-shadow:0 4px 16px rgba(16,42,67,.035)}
+.projects-eyebrow{font-size:9px;font-weight:850;letter-spacing:.2em;color:#ad8238}
+.projects-heading h2{margin-top:5px;font-size:26px;font-weight:850;letter-spacing:-.05em;color:#0b2945}
+.projects-heading>div:first-child>p:last-child{margin-top:5px;font-size:12px;color:#7b8b9b}
+.projects-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.projects-live{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e5ebf2;border-radius:99px;background:#fff;font-size:10px;color:#687d90}
+.projects-live i{width:7px;height:7px;border-radius:50%;background:#1b9b6b;box-shadow:0 0 0 3px #1b9b6b18}
+.projects-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.projects-summary article{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--project-line);border-radius:13px;background:#fff;box-shadow:0 2px 9px rgba(16,42,67,.03)}
+.projects-stat-icon{width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:11px;font-size:16px;font-weight:800}
+.projects-summary small{display:block;font-size:10px;color:#8191a0;font-weight:650}
+.projects-summary strong{display:block;margin-top:3px;font-size:23px;line-height:1;font-weight:850;color:#102a43}
+.ps-total{background:#edf4fa;color:#17618f}.ps-published{background:#eaf7f0;color:#16845b}.ps-draft{background:#fff6e6;color:#b98732}.ps-featured{background:#f5f1e8;color:#9a7534}
+.project-editor,.projects-library{overflow:hidden;border:1px solid var(--project-line);border-radius:15px;background:#fff;box-shadow:0 3px 13px rgba(16,42,67,.035)}
+.project-editor-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px;border-bottom:1px solid #edf1f5}
+.project-editor-heading h3,.projects-library-head h3{margin-top:4px;font-size:15px;font-weight:850;color:#102a43}
+.project-editor-heading p:last-child,.projects-library-head p{margin-top:4px;font-size:11px;color:#8493a3}
+.project-editor-tag{padding:6px 9px;border:1px solid #eee3cc;border-radius:7px;background:#fbf8f1;color:#9a7534;font-size:9px;font-weight:800;letter-spacing:.1em}
+.project-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:21px 22px}
+.project-field{display:block;min-width:0;font-size:11px;font-weight:750;color:#405970}
+.project-span-2{grid-column:span 2}
+.project-field .field{font-size:12px!important}
+.project-label{display:block;font-size:11px;font-weight:750;color:#405970}
+.project-image-upload{display:flex;gap:15px;align-items:center;margin-top:7px;padding:12px;border:1px dashed #cbd8e3;border-radius:11px;background:#fafcfd}
+.project-image-preview{width:150px;height:100px;display:grid;place-items:center;flex:none;overflow:hidden;border:1px solid #e5ebf2;border-radius:8px;background:linear-gradient(135deg,#edf2f6,#f8fafc);color:#9aa9b6;text-align:center;font-size:9px;font-weight:800;letter-spacing:.1em}
+.project-image-preview img{width:100%;height:100%;object-fit:cover}
+.project-image-controls{flex:1;min-width:0}
+.project-file-label{display:block;font-size:11px;font-weight:750;color:#405970}
+.project-image-controls small{display:block;margin-top:8px;font-size:10px;color:#8b9aa8;line-height:1.5}
+.project-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.project-options label{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e9eef3;border-radius:9px;background:#fbfcfd;cursor:pointer}
+.project-options input{margin-top:2px;accent-color:#17618f}
+.project-options b{display:block;font-size:11px;color:#29445e}.project-options small{display:block;margin-top:3px;font-size:10px;color:#8b9aa8}
+.project-form-actions{display:flex;gap:9px;padding-top:3px}
+.projects-library-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;border-bottom:1px solid #edf1f5}
+.projects-library-filters{display:flex;align-items:center;gap:8px}
+.projects-search{display:flex;align-items:center;gap:8px;width:230px;height:39px;padding:0 10px;border:1px solid #dfe7ee;border-radius:8px}
+.projects-search span{font-size:19px;color:#8a9aaa}.projects-search input{width:100%;min-width:0;border:0;outline:0;font-size:11px}
+.projects-library-filters select{width:auto;min-width:140px;min-height:39px!important;padding:7px 26px 7px 9px!important;font-size:11px!important}
+.projects-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:20px}
+.project-card{overflow:hidden;min-width:0;border:1px solid #e7edf3;border-radius:12px;background:#fff;transition:transform .2s,box-shadow .2s,border-color .2s}
+.project-card:hover{transform:translateY(-3px);border-color:#d1dde7;box-shadow:0 12px 24px rgba(16,42,67,.08)}
+.project-card-image{position:relative;height:175px;overflow:hidden;background:#f0f4f7}
+.project-card-image img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.project-card:hover .project-card-image img{transform:scale(1.035)}
+.project-card-badges{position:absolute;left:10px;top:10px;display:flex;gap:5px;flex-wrap:wrap}
+.project-card-badges span{padding:5px 7px;border-radius:6px;background:#fffE;color:#38536b;font-size:9px;font-weight:800;box-shadow:0 2px 6px #00000010}
+.project-card-badges .is-published{background:#eaf7f0;color:#16764f}.project-card-badges .is-draft{background:#fff6e6;color:#9a6c22}.project-card-badges .is-featured{background:#fbf3df;color:#98702e}
+.project-card-body{padding:14px}
+.project-card-category{font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#a27a38}
+.project-card-title{margin-top:5px;font-size:14px;font-weight:850;line-height:1.35;color:#183650}
+.project-card-description{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:7px;font-size:10px;line-height:1.6;color:#77899a;min-height:48px}
+.project-card-meta{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;color:#8191a0}
+.project-card-actions{display:flex;gap:7px;padding:11px 14px;border-top:1px solid #edf1f5;background:#fbfcfd}
+.project-card-actions button{flex:1;padding:8px 9px;border:1px solid #e1e8ee;border-radius:7px;background:#fff;color:#38536b;font-size:10px;font-weight:750}
+.project-card-actions .project-delete{color:#b33c3c}
+.project-card-actions button:hover{background:#f4f7fa}
+.project-empty{grid-column:1/-1;padding:45px 20px;text-align:center;font-size:12px;color:#8796a4}
+@media(max-width:1000px){.projects-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.projects-heading{align-items:flex-start;flex-direction:column;padding:18px}.projects-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.projects-library-head{align-items:flex-start;flex-direction:column}.projects-library-filters{width:100%}.projects-search{flex:1;width:auto}.projects-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px;gap:10px}.project-card-image{height:135px}.project-form{padding:16px;gap:13px}}
+@media(max-width:520px){.projects-card-grid{grid-template-columns:1fr}.project-card-image{height:190px}.project-image-upload{align-items:flex-start;flex-direction:column}.project-image-preview{width:100%;height:150px}.project-options{grid-template-columns:1fr}.project-form{grid-template-columns:1fr}.project-span-2{grid-column:span 1}.projects-library-filters{display:grid;grid-template-columns:1fr}.projects-search{width:100%}}
+
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="pageLoadingCover" role="status" aria-live="polite" aria-label="Chargement de l’administration IMBS GROUP"><div class="loading-panel"><div class="loading-eyebrow"><span></span> ESPACE ADMINISTRATEUR</div><div class="loading-brand"><span class="loading-orbit loading-orbit-one"></span><span class="loading-orbit loading-orbit-two"></span><div class="loading-logo-plate"><img src="assets/imbs-logo.svg" alt="IMBS GROUP"></div></div><p class="loading-title">IMBS <strong>GROUP</strong></p><small class="loading-subtitle">Votre espace de gestion se prépare</small><div class="loading-progress"><span></span></div><small class="loading-caption">Chargement sécurisé en cours</small></div></div>
@@ -397,7 +462,32 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
  </div>
  <div id="quoteDetailModal" class="quote-modal hidden-view" role="dialog" aria-modal="true" aria-labelledby="quoteDetailTitle"><div class="quote-modal-backdrop" data-close-quote></div><div class="quote-modal-card"><div class="quote-modal-head"><div><p class="quote-eyebrow">FICHE CLIENT</p><h3 id="quoteDetailTitle">Détail de la demande</h3></div><button type="button" class="quote-modal-close" data-close-quote aria-label="Fermer">×</button></div><div id="quoteDetailContent" class="quote-detail-content"></div></div></div>
 </section>
-<section id="view-projects" class="hidden-view space-y-5"><div class="bg-white rounded-xl border p-5 lg:p-6"><h2 class="font-bold text-lg mb-4">Ajouter une réalisation</h2><form id="projectForm" class="grid md:grid-cols-2 gap-4"><input type="hidden" name="id"><label class="text-sm font-semibold">Titre<input class="field mt-1" name="title" required minlength="3"></label><label class="text-sm font-semibold">Catégorie<input class="field mt-1" name="category" placeholder="Construction, immobilier…"></label><label class="text-sm font-semibold md:col-span-2">Description<textarea class="field mt-1" name="description" rows="3"></textarea></label><label class="text-sm font-semibold">Lieu<input class="field mt-1" name="location"></label><label class="text-sm font-semibold">Image (fichier)<input class="field mt-1" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label><label class="text-sm font-semibold md:col-span-2">Ou URL de l'image<input class="field mt-1" name="image_url" type="url" placeholder="https://…"></label><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="published"> Publier sur le site</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="featured"> Mettre en avant</label><div class="md:col-span-2 flex gap-2"><button class="btn btn-primary" type="submit">Enregistrer la réalisation</button><button class="btn btn-light" id="cancelProject" type="button">Réinitialiser</button></div></form></div><div class="bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Réalisations enregistrées</h2><div id="projectsList" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">Chargement…</div></div></section>
+<section id="view-projects" class="hidden-view space-y-5 projects-management">
+ <div class="projects-heading"><div><p class="projects-eyebrow">PORTFOLIO · IMBS GROUP</p><h2>Réalisations</h2><p>Présentez les projets de l’entreprise et gérez leur visibilité sur le site public.</p></div><div class="projects-heading-actions"><span class="projects-live"><i></i> Bibliothèque de projets</span><button id="newProjectBtn" type="button" class="btn btn-primary">＋ Nouvelle réalisation</button></div></div>
+ <div class="projects-summary">
+  <article><span class="projects-stat-icon ps-total">▦</span><div><small>Total des projets</small><strong id="projectsTotal">—</strong></div></article>
+  <article><span class="projects-stat-icon ps-published">✓</span><div><small>Publiés</small><strong id="projectsPublished">—</strong></div></article>
+  <article><span class="projects-stat-icon ps-draft">◷</span><div><small>Brouillons</small><strong id="projectsDrafts">—</strong></div></article>
+  <article><span class="projects-stat-icon ps-featured">★</span><div><small>Mis en avant</small><strong id="projectsFeatured">—</strong></div></article>
+ </div>
+ <div id="projectEditor" class="project-editor">
+  <div class="project-editor-heading"><div><p class="projects-eyebrow">ÉDITION DU PORTFOLIO</p><h3 id="projectFormTitle">Ajouter une réalisation</h3><p>Renseignez les informations et ajoutez une image représentative du projet.</p></div><span class="project-editor-tag">FORMULAIRE</span></div>
+  <form id="projectForm" class="project-form">
+   <input type="hidden" name="id">
+   <label class="project-field">Titre du projet<input class="field mt-1" name="title" required minlength="3" placeholder="Ex. Construction d’un immeuble résidentiel"></label>
+   <label class="project-field">Catégorie<input class="field mt-1" name="category" placeholder="Construction, immobilier…"></label>
+   <label class="project-field project-span-2">Description<textarea class="field mt-1" name="description" rows="3" placeholder="Présentez le projet, les prestations réalisées et les résultats…"></textarea></label>
+   <label class="project-field">Lieu de réalisation<input class="field mt-1" name="location" placeholder="Ville, quartier…"></label>
+   <div class="project-field project-span-2"><span class="project-label">Visuel du projet</span><div class="project-image-upload"><div class="project-image-preview" id="projectImagePreview"><span>APERÇU<br>IMAGE</span></div><div class="project-image-controls"><label class="project-file-label">Choisir une image<input class="field mt-1" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label><label class="project-label mt-2">Ou utiliser une URL<input class="field mt-1" name="image_url" type="url" placeholder="https://…"></label><small>Formats acceptés : JPG, PNG, WebP ou SVG. Une image claire et horizontale est recommandée.</small></div></div></div>
+   <div class="project-options project-span-2"><label><input type="checkbox" name="published"><span><b>Publier sur le site</b><small>Rendre cette réalisation visible aux visiteurs.</small></span></label><label><input type="checkbox" name="featured"><span><b>Mettre en avant</b><small>Identifier ce projet comme réalisation phare.</small></span></label></div>
+   <div class="project-form-actions project-span-2"><button class="btn btn-primary" id="saveProjectBtn" type="submit">Enregistrer la réalisation</button><button class="btn btn-light" id="cancelProject" type="button">Annuler</button></div>
+  </form>
+ </div>
+ <div class="projects-library">
+  <div class="projects-library-head"><div><h3>Bibliothèque des réalisations</h3><p>Gérez les images, les informations et la publication de chaque projet.</p></div><div class="projects-library-filters"><label class="projects-search"><span>⌕</span><input id="projectsSearch" type="search" placeholder="Rechercher un projet…"></label><select id="projectsStatusFilter" class="field"><option value="all">Tous les projets</option><option value="published">Publiés</option><option value="draft">Brouillons</option><option value="featured">Mis en avant</option></select></div></div>
+  <div id="projectsList" class="projects-card-grid"><p class="text-sm text-slate-400">Chargement des réalisations…</p></div>
+ </div>
+</section>
 <section id="view-content" class="hidden-view space-y-5">
 <div class="bg-white rounded-xl border p-5 lg:p-6">
 <div class="flex flex-wrap items-start justify-between gap-3 mb-5"><div><h2 class="font-bold text-lg">Éditeur du contenu du site</h2><p class="text-sm text-slate-500 mt-1">Modifiez les textes visibles sur la page d’accueil. Les modifications sont enregistrées dans Supabase.</p></div><span id="contentSaveState" class="status">Chargement…</span></div>
@@ -476,4 +566,4 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
 </div>
 </section>
 </div></main></div><div id="toast" class="toast hidden-view"></div>
-<script type="module" src="assets/admin.js?v=20261204-16"></script></body></html>
+<script type="module" src="assets/admin.js?v=20261204-17"></script></body></html>
