@@ -72,7 +72,7 @@ async function refreshOverview(){
  const set=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
  const since=new Date();since.setDate(since.getDate()-6);since.setHours(0,0,0,0);
  const sinceIso=since.toISOString();
- const [total,newOnes,progress,won,closed,projects,articles,week,recent]=await Promise.all([
+ const [total,newOnes,progress,won,closed,projects,articles,week,weekTotal,recent]=await Promise.all([
   db.from('quote_requests').select('id',{count:'exact',head:true}),
   db.from('quote_requests').select('id',{count:'exact',head:true}).eq('status','new'),
   db.from('quote_requests').select('id',{count:'exact',head:true}).in('status',['in_review','quoted']),
@@ -81,11 +81,12 @@ async function refreshOverview(){
   db.from('site_projects').select('id',{count:'exact',head:true}).eq('published',true),
   db.from('articles').select('id',{count:'exact',head:true}).eq('status','published'),
   db.from('quote_requests').select('created_at').gte('created_at',sinceIso).order('created_at',{ascending:true}).limit(1000),
+  db.from('quote_requests').select('id',{count:'exact',head:true}).gte('created_at',sinceIso),
   db.from('quote_requests').select('full_name,service,status,created_at').order('created_at',{ascending:false}).limit(5)
  ]);
- const errors=[total,newOnes,progress,won,closed,projects,articles,week,recent].filter(x=>x.error);
+ const errors=[total,newOnes,progress,won,closed,projects,articles,week,weekTotal,recent].filter(x=>x.error);
  if(errors.length)console.error('Dashboard IMBS — erreurs de chargement:',errors.map(x=>x.error));
- set('kpiTotal',total.count??'—');set('kpiNew',newOnes.count??'—');set('kpiProgress',progress.count??'—');set('kpiWon',won.count??'—');set('kpiProjects',projects.count??'—');set('kpiArticles',articles.count??'—');set('kpiClosed',closed.count??'—');set('kpiWeek',week.data?.length??'—');
+ set('kpiTotal',total.count??'—');set('kpiNew',newOnes.count??'—');set('kpiProgress',progress.count??'—');set('kpiWon',won.count??'—');set('kpiProjects',projects.count??'—');set('kpiArticles',articles.count??'—');set('kpiClosed',closed.count??'—');set('kpiWeek',weekTotal.count??'—');
  const statuses=[
   {key:'new',label:'Nouvelles',count:newOnes.count||0,color:'#d6a84f'},
   {key:'in_review',label:'En étude',count:0,color:'#3985b8'},
