@@ -26,6 +26,12 @@ async function loadHomepageContent(){
  setText('#domaines .section-kicker',c.domains_kicker);
  setText('#domaines h2',c.domains_title);
  setText('#domaines .max-w-2xl > p:last-child',c.domains_description);
+ if(Array.isArray(c.domains)&&c.domains.length){
+  const cards=document.querySelectorAll('#domaines .grid > article.service-card');
+  c.domains.slice(0,8).forEach((d,i)=>{const card=cards[i];if(!card)return;const title=card.querySelector('h3'),desc=card.querySelector('p');if(title&&d.title)title.textContent=d.title;if(desc&&d.description)desc.textContent=d.description;});
+  const select=document.querySelector('#contactForm select[name="service"]');
+  if(select){const selected=select.value;select.innerHTML='<option value="">Sélectionner un domaine</option>'+c.domains.slice(0,8).map(d=>'<option>'+clean(d.title)+'</option>').join('')+'<option>Autre demande</option>';select.value=selected;}
+ }
  setText('#apropos .section-kicker',c.about_kicker);
  setText('#apropos h2',c.about_title);
  const aboutPs=document.querySelectorAll('#apropos [class~="lg:pl-5"] > p.leading-8');
