@@ -41,6 +41,28 @@
 @keyframes dashboardStatusGrow{to{transform:scaleX(1)}}
 @keyframes dashboardRowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#view-overview,#view-overview *,#recentQuotes tbody tr{animation:none!important;transition:none!important;transform:none!important}}
+
+/* Expérience animée commune à toutes les pages de gestion */
+[id^="view-"]:not(.hidden-view){animation:pageSoftEnter .42s cubic-bezier(.2,.75,.25,1) both}
+[id^="view-"]>div,[id^="view-"]>article{transition:box-shadow .22s ease,border-color .22s ease,transform .22s ease}
+[id^="view-"] .bg-white.rounded-xl{box-shadow:0 2px 10px rgba(15,23,42,.025);transition:box-shadow .25s ease,border-color .25s ease,transform .25s ease}
+[id^="view-"] .bg-white.rounded-xl:hover{box-shadow:0 12px 28px rgba(9,39,70,.065);border-color:#cbd5e1}
+[id^="view-"] form label{transition:color .2s ease}
+[id^="view-"] .field{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+[id^="view-"] .field:focus{background:#fff;transform:translateY(-1px)}
+[id^="view-"] .btn{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+[id^="view-"] .btn:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(9,39,70,.10)}
+[id^="view-"] .btn:active{transform:translateY(0) scale(.98)}
+[id^="view-"] table tbody tr{transition:background .18s ease}
+[id^="view-"] table tbody tr:hover{background:#f8fafc}
+[id^="view-"] table thead th{position:sticky;top:0;background:#f8fafc;z-index:1}
+[id^="view-"] img{transition:transform .35s ease,filter .35s ease}
+#view-projects article:hover img,#view-articles article:hover img{transform:scale(1.025);filter:saturate(1.08)}
+#view-articles #articlesList>*,#view-categories #categoriesList>*,#view-logs #logsList>*{animation:pageSoftEnter .38s ease both}
+#view-articles #articlesList>*:nth-child(2),#view-categories #categoriesList>*:nth-child(2),#view-logs #logsList>*:nth-child(2){animation-delay:.06s}
+#view-articles #articlesList>*:nth-child(3),#view-categories #categoriesList>*:nth-child(3),#view-logs #logsList>*:nth-child(3){animation-delay:.12s}
+@keyframes pageSoftEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){[id^="view-"]:not(.hidden-view),[id^="view-"] *,#view-articles #articlesList>*,#view-categories #categoriesList>*,#view-logs #logsList>*{animation:none!important;transition:none!important;transform:none!important}}
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="loginView" class="min-h-screen flex items-center justify-center p-5"><div class="w-full max-w-md bg-white rounded-xl shadow-xl p-8"><div class="flex items-center gap-3 mb-8"><img src="assets/imbs-logo.svg" class="w-16 h-12 object-contain" alt="IMBS"><div><h1 class="font-extrabold text-xl text-imbs-navy">IMBS GROUP</h1><p class="text-xs text-slate-500 tracking-widest">ESPACE ADMINISTRATEUR</p></div></div><h2 class="text-2xl font-bold text-imbs-navy">Connexion sécurisée</h2><p class="text-sm text-slate-500 mt-2 mb-6">Connectez-vous avec votre compte administrateur.</p><form id="loginForm" class="space-y-4"><label class="block text-sm font-semibold">Adresse e-mail<input class="field mt-2" type="email" name="email" autocomplete="username" required placeholder="nom@exemple.com"></label><label class="block text-sm font-semibold">Mot de passe<input class="field mt-2" type="password" name="password" autocomplete="current-password" required></label><button class="btn btn-primary w-full" type="submit">Se connecter</button></form><button id="resetPassword" type="button" class="text-sm text-imbs-blue font-semibold mt-5">Mot de passe oublié ?</button><p id="loginMessage" class="text-sm mt-4 text-red-600" role="status"></p><a href="./" class="block text-sm text-slate-500 mt-6">← Retour au site public</a></div></div>
