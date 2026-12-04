@@ -31,7 +31,7 @@ async function loadHomepageContent(){
   const base=rawTitle.replace(/\\s+(?:en Guinée|en Afrique|partout dans le monde)$/i,'');
   const lineOne=document.createElement('span');lineOne.className='block';
   const lineTwo=document.createElement('span');lineTwo.className='block whitespace-nowrap text-[clamp(1.1rem,3.2vw,2.75rem)]';
-  const phrase=base.replace(/\\s*multi[- ]service$/i,'').trim()||'Votre partenaire';
+  const phrase=base.replace(/(?:\\s*multi[- ]service)+$/i,'').trim()||'Votre partenaire';
   lineOne.textContent=phrase+' ';
   const service=document.createElement('span');service.className='text-amber-300';service.textContent='multi-service';
   lineOne.append(service);
