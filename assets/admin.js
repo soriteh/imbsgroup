@@ -22,7 +22,7 @@ let currentAdminRole='';
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden-view');setTimeout(()=>t.classList.add('hidden-view'),3500)}
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 async function requireAdmin(session){const {data,error}=await db.from('imbs_admins').select('role,active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.active){await db.auth.signOut();throw new Error('Ce compte ne dispose pas des droits administrateur.')}return data}
-async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.remove('hidden');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Éditeur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';lucide.createIcons();const savedView=location.hash.replace(/^#/,'');const allowedViews=['overview','quotes','projects','content','settings','profile','articles','categories','logs','users'];if(allowedViews.includes(savedView))navigate(savedView);hidePageLoadingCover();loadAdminProfile(session.user,admin.role).catch(e=>console.warn('Chargement du profil:',e));refreshAll().catch(e=>console.error('Chargement du tableau de bord:',e))}
+async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.remove('hidden');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Éditeur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';lucide.createIcons();const savedView=location.hash.replace(/^#/,'');const allowedViews=['overview','quotes','projects','content','settings','profile','articles','categories','logs','users','ai-assistant'];if(allowedViews.includes(savedView))navigate(savedView);hidePageLoadingCover();loadAdminProfile(session.user,admin.role).catch(e=>console.warn('Chargement du profil:',e));refreshAll().catch(e=>console.error('Chargement du tableau de bord:',e))}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,email=String(form.elements.email.value||'').trim().toLowerCase(),password=form.elements.password.value,button=form.querySelector('button[type="submit"]');loginMessage.classList.remove('text-red-600');loginMessage.classList.add('text-slate-600');if(!email||!password){loginMessage.textContent='Renseignez votre adresse e-mail et votre mot de passe.';return}button.disabled=true;button.textContent='Connexion…';loginMessage.textContent='Vérification des identifiants…';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('Aucune session n’a été créée. Réessayez.');loginMessage.textContent='Identifiants acceptés. Ouverture de votre espace…';}catch(error){console.error('Erreur de connexion IMBS:',error);loginMessage.classList.remove('text-slate-600');loginMessage.classList.add('text-red-600');loginMessage.textContent='Connexion impossible : '+(error.message||'erreur inconnue')+'. Vérifiez l’adresse e-mail et le mot de passe. Si le mot de passe est inconnu, utilisez « Mot de passe oublié ? ».';}finally{button.disabled=false;button.textContent='Se connecter';}});
 $('#resetPassword').addEventListener('click',async(e)=>{
  e.preventDefault();
@@ -64,7 +64,7 @@ db.auth.onAuthStateChange((event,session)=>{
   finally{adminSessionLoading=false}
  });
 });
-function navigate(view){const target=$('#view-'+view);if(!target)return;document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));target.classList.remove('hidden-view');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',users:'Utilisateurs',profile:'Mon profil',articles:'Actualités',categories:'Catégories',logs:'Journal d’activité'})[view]||view;if(location.hash!=='#'+view)history.replaceState(null,'','#'+view)}
+function navigate(view){const target=$('#view-'+view);if(!target)return;document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));target.classList.remove('hidden-view');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',users:'Utilisateurs',profile:'Mon profil',articles:'Actualités',categories:'Catégories',logs:'Journal d’activité','ai-assistant':'Assistant IA'})[view]||view;if(location.hash!=='#'+view)history.replaceState(null,'','#'+view)}
 document.addEventListener('click',e=>{const b=e.target.closest('.navitem');if(b&&b.dataset.view)navigate(b.dataset.view)});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let quoteRows=[];
@@ -664,3 +664,34 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setSidebarOpen(false
 window.addEventListener('resize',()=>{if(window.innerWidth>=1024)setSidebarOpen(false)});
 const priorNavigate=navigate;
 navigate=function(view){priorNavigate(view);setSidebarOpen(false)};
+
+/* IMBS AI Assistant — échanges via Edge Function sécurisée */
+let aiConversation=[];
+function renderAiConversation(){
+ const box=$('#aiChatMessages');if(!box)return;
+ box.innerHTML=aiConversation.map(m=>'<div class="flex '+(m.role==='user'?'justify-end':'justify-start')+'"><div class="max-w-[92%] rounded-xl border p-3 text-sm whitespace-pre-wrap '+(m.role==='user'?'bg-slate-100 text-slate-800':'bg-white text-slate-700')+'">'+esc(m.content)+'</div></div>').join('');
+ box.scrollTop=box.scrollHeight;
+}
+async function sendAiMessage(prompt){
+ const input=$('#aiChatInput'),button=$('#aiSendButton'),status=$('#aiChatStatus');
+ const message=String(prompt||'').trim();if(!message||button?.disabled)return;
+ aiConversation.push({role:'user',content:message});renderAiConversation();if(input)input.value='';
+ if(button){button.disabled=true;button.textContent='Réponse…'}if(status)status.textContent='IMBS AI prépare une réponse…';
+ try{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.access_token)throw new Error('Session expirée. Reconnectez-vous.');
+  const {data,error}=await db.functions.invoke('imbs-ai-assistant',{body:{messages:aiConversation.slice(-12)},headers:{Authorization:'Bearer '+session.access_token}});
+  if(error)throw new Error(data?.error||error.message||'Le service IA est indisponible.');
+  if(data?.error)throw new Error(data.error);
+  aiConversation.push({role:'assistant',content:String(data.reply||'Je n’ai pas pu produire de réponse.')});
+  if($('#aiServiceState'))$('#aiServiceState').textContent='Service connecté';
+  if(status)status.textContent='Réponse générée. Vérifiez les propositions avant toute utilisation.';
+ }catch(error){
+  aiConversation.push({role:'assistant',content:'Le service IA n’est pas encore opérationnel : '+error.message});
+  if($('#aiServiceState'))$('#aiServiceState').textContent='Configuration requise';
+  if(status)status.textContent='Vérifiez la configuration du service auprès du super administrateur.';
+ }finally{renderAiConversation();if(button){button.disabled=false;button.innerHTML='<i data-lucide="send" class="w-4 h-4 inline mr-1"></i>Envoyer';if(window.lucide)lucide.createIcons()}}
+}
+$('#aiChatForm')?.addEventListener('submit',e=>{e.preventDefault();sendAiMessage($('#aiChatInput')?.value)});
+document.querySelectorAll('.ai-prompt').forEach(b=>b.addEventListener('click',()=>sendAiMessage(b.dataset.prompt)));
+$('#clearAiChat')?.addEventListener('click',()=>{aiConversation=[];renderAiConversation();$('#aiChatStatus').textContent='Nouvelle conversation.'});
