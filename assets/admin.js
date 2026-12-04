@@ -169,7 +169,7 @@ navigate = function(view){
   document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));
   const target=$('#view-'+view);if(target)target.classList.remove('hidden-view');
   document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
-  $('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',articles:'Actualités',categories:'Catégories',logs:'Journal d’activité'})[view]||view;
+  $('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',profile:'Mon profil',articles:'Actualités',categories:'Catégories',logs:'Journal d’activité'})[view]||view;
   if(view==='profile'&&activeProfileUser)loadAdminProfile(activeProfileUser,currentAdminRole);\n  if(view==='articles'){loadCategories();loadArticles()}
   if(view==='categories')loadCategories();
   if(view==='logs')loadLogs();
@@ -189,7 +189,7 @@ async function loadAdminProfile(user,role){
  const put=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
  put('adminDisplayName',fullName||'Administrateur');put('adminAvatar',initials);
  put('profileNamePreview',fullName||'Administrateur');put('profileRolePreview',roleLabel);put('profileEmailPreview',email);
- put('profileAvatar',initials);put('profileEmailField',email);
+ put('profileAvatar',initials);const emailField=$('#profileEmailField');if(emailField)emailField.value=email;
  const form=$('#profileForm');if(form){form.elements.full_name.value=fullName;form.elements.phone.value=phone}
 }
 $('#sidebarProfile')?.addEventListener('click',()=>navigate('profile'));
