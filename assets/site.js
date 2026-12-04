@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const heroScopes=['en Guinée','en Afrique','partout dans le monde'];
+const heroScopes=['partout dans le monde','en Guinée','en Afrique'];
 function startHeroScopeAnimation(element){
  if(!element||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  let index=0;
@@ -29,16 +29,16 @@ async function loadHomepageContent(){
  if(heroHeading){
   const rawTitle=(c.hero_title||'Votre partenaire multi-service').trim().replace(/[.\\s]+$/,'');
   const base=rawTitle.replace(/\\s+(?:en Guinée|en Afrique|partout dans le monde)$/i,'');
-  const words=base.split(/\\s+/);
-  const firstLine=words.length>2?words.slice(0,2).join(' '):'Votre partenaire';
-  const secondLine=words.length>2?words.slice(2).join(' '):'multi-service';
-  const lineOne=document.createElement('span');lineOne.className='block';lineOne.textContent=firstLine;
+  const lineOne=document.createElement('span');lineOne.className='block';
   const lineTwo=document.createElement('span');lineTwo.className='block';
-  const baseText=document.createElement('span');baseText.className='text-amber-300';baseText.textContent=secondLine;
+  const phrase=base.replace(/\\s*multi[- ]service$/i,'').trim()||'Votre partenaire';
+  lineOne.textContent=phrase+' ';
+  const service=document.createElement('span');service.className='text-amber-300';service.textContent='multi-service';
+  lineOne.append(service);
   const scope=heroHeading.querySelector('#heroScope')||document.createElement('span');
   scope.id='heroScope';scope.className='hero-scope-word';scope.setAttribute('aria-live','polite');
-  scope.textContent='en Guinée';
-  lineTwo.append(baseText,document.createTextNode(' '),scope,document.createTextNode('.'));
+  scope.textContent='partout dans le monde';
+  lineTwo.append(scope,document.createTextNode('.'));
   heroHeading.replaceChildren(lineOne,lineTwo);
   startHeroScopeAnimation(scope);
  }
