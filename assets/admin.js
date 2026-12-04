@@ -21,7 +21,7 @@ let currentAdminRole='';
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden-view');setTimeout(()=>t.classList.add('hidden-view'),3500)}
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 async function requireAdmin(session){const {data,error}=await db.from('imbs_admins').select('role,active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.active){await db.auth.signOut();throw new Error('Ce compte ne dispose pas des droits administrateur.')}return data}
-async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.remove('hidden');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Éditeur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';await loadAdminProfile(session.user,admin.role);lucide.createIcons();await refreshAll();const savedView=location.hash.replace(/^#/,'');const allowedViews=['overview','quotes','projects','content','settings','profile','articles','categories','logs','users'];if(allowedViews.includes(savedView))navigate(savedView);hidePageLoadingCover()}
+async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.remove('hidden');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Éditeur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';lucide.createIcons();const savedView=location.hash.replace(/^#/,'');const allowedViews=['overview','quotes','projects','content','settings','profile','articles','categories','logs','users'];if(allowedViews.includes(savedView))navigate(savedView);hidePageLoadingCover();loadAdminProfile(session.user,admin.role).catch(e=>console.warn('Chargement du profil:',e));refreshAll().catch(e=>console.error('Chargement du tableau de bord:',e))}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,email=String(form.elements.email.value||'').trim().toLowerCase(),password=form.elements.password.value,button=form.querySelector('button[type="submit"]');loginMessage.classList.remove('text-red-600');loginMessage.classList.add('text-slate-600');if(!email||!password){loginMessage.textContent='Renseignez votre adresse e-mail et votre mot de passe.';return}button.disabled=true;button.textContent='Connexion…';loginMessage.textContent='Vérification des identifiants…';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('Aucune session n’a été créée. Réessayez.');loginMessage.textContent='Identifiants acceptés. Ouverture de votre espace…';}catch(error){console.error('Erreur de connexion IMBS:',error);loginMessage.classList.remove('text-slate-600');loginMessage.classList.add('text-red-600');loginMessage.textContent='Connexion impossible : '+(error.message||'erreur inconnue')+'. Vérifiez l’adresse e-mail et le mot de passe. Si le mot de passe est inconnu, utilisez « Mot de passe oublié ? ».';}finally{button.disabled=false;button.textContent='Se connecter';}});
 $('#resetPassword').addEventListener('click',async(e)=>{
  e.preventDefault();
@@ -150,7 +150,7 @@ $('#contentForm').addEventListener('submit',async e=>{
  $('#contentSaveState').textContent='Enregistré avec succès';toast('Les contenus du site ont été enregistrés.');
 });
 $('#reloadContent')?.addEventListener('click',loadContent);
-async function refreshAll(){await Promise.all([refreshOverview(),loadQuotes(),loadProjects(),loadContent()])}
+async function refreshAll(){await refreshOverview()}
 $('#refreshQuotes').onclick=loadQuotes;
 $('#refreshDashboard')?.addEventListener('click',async()=>{const b=$('#refreshDashboard');b.disabled=true;b.textContent='Actualisation…';try{await refreshOverview()}finally{b.disabled=false;b.textContent='↻ Actualiser'}});
 
@@ -403,8 +403,10 @@ $('#settingsPasswordForm')?.addEventListener('submit',async e=>{
  catch(error){msg.textContent='Échec de la mise à jour : '+(error.message||'erreur inconnue')}
  finally{button.disabled=false;button.textContent='Mettre à jour le mot de passe'}
 });
+const lazyAdminViews=new Set();
+function loadAdminViewOnce(view){if(lazyAdminViews.has(view))return;const loaders={quotes:loadQuotes,projects:loadProjects,content:loadContent};const loader=loaders[view];if(!loader)return;lazyAdminViews.add(view);Promise.resolve(loader()).catch(error=>{lazyAdminViews.delete(view);console.error('Chargement du module '+view+':',error)})}
 const oldNavigate=navigate;
-navigate=function(view){if(view==='users'&&currentAdminRole!=='super_admin'){toast('Accès réservé au super administrateur.');return}oldNavigate(view);if(view==='settings')loadSiteSettings();if(view==='users')loadManagedUsers()};
+navigate=function(view){if(view==='users'&&currentAdminRole!=='super_admin'){toast('Accès réservé au super administrateur.');return}oldNavigate(view);loadAdminViewOnce(view);if(view==='settings')loadSiteSettings();if(view==='users')loadManagedUsers()};
 const originalLoadQuotes=loadQuotes;
 loadQuotes=async function(){
  const rows=await originalLoadQuotes();
