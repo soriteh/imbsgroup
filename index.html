@@ -61,7 +61,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
 const menuBtn=document.getElementById('menuBtn'),mobileMenu=document.getElementById('mobileMenu');
 menuBtn.addEventListener('click',()=>{const open=mobileMenu.classList.toggle('hidden')===false;mobileMenu.classList.toggle('flex',open);menuBtn.setAttribute('aria-expanded',String(open));menuBtn.innerHTML=open?'<i data-lucide="x" class="w-6 h-6"></i>':'<i data-lucide="menu" class="w-6 h-6"></i>';lucide.createIcons()});
 mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobileMenu.classList.add('hidden');mobileMenu.classList.remove('flex');menuBtn.setAttribute('aria-expanded','false');menuBtn.innerHTML='<i data-lucide="menu" class="w-6 h-6"></i>';lucide.createIcons()}));
-const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});
+const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{entry.target.classList.toggle('visible',entry.isIntersecting)}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(Math.min(i%4,3)*90)+'ms';revealObserver.observe(el)});
 const header=document.getElementById('siteHeader'),progress=document.getElementById('scrollProgress'),backTop=document.getElementById('backToTop');
 const navLinks=[...document.querySelectorAll('header .nav-link')],sections=['accueil','domaines','apropos','realisations','actualites','contact'].map(id=>document.getElementById(id)).filter(Boolean);
