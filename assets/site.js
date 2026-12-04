@@ -1,6 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const heroScopes=['en Guinée','en Afrique','partout dans le monde'];
+function startHeroScopeAnimation(element){
+ if(!element||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let index=0;
+ window.setInterval(()=>{element.classList.add('is-changing');window.setTimeout(()=>{index=(index+1)%heroScopes.length;element.textContent=heroScopes[index];element.classList.remove('is-changing')},360)},2800);
+}
 const form=document.getElementById('contactForm');
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 form?.addEventListener('submit',async e=>{
@@ -19,7 +25,17 @@ async function loadHomepageContent(){
  const c=data.content_value;
  const setText=(selector,value)=>{const el=document.querySelector(selector);if(el&&typeof value==='string'&&value.trim())el.textContent=value};
  setText('.hero-content .section-kicker',c.hero_kicker);
- setText('.hero-content h1',(c.hero_title||'Votre partenaire multi-services').replace(/[.\\s]+$/,'')+' '+(c.hero_scope||'en Guinée')+'.');
+ const heroHeading=document.querySelector('.hero-content h1');
+ if(heroHeading){
+  const rawTitle=(c.hero_title||'Votre partenaire multi-services').trim().replace(/[.\\s]+$/,'');
+  const base=rawTitle.replace(/\\s+(?:en Guinée|en Afrique|partout dans le monde)$/i,'');
+  const scope=heroHeading.querySelector('#heroScope')||document.createElement('span');
+  scope.id='heroScope';scope.className='hero-scope-word';scope.setAttribute('aria-live','polite');
+  scope.textContent='en Guinée';
+  heroHeading.textContent=base+' ';
+  heroHeading.append(scope,document.createTextNode('.'));
+  startHeroScopeAnimation(scope);
+ }
  setText('.hero-content > p.mt-7',c.hero_description);
  setText('.hero-content a[href="#domaines"]',c.hero_primary);
  setText('.hero-content a[href="#contact"]',c.hero_secondary);
