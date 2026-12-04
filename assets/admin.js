@@ -49,7 +49,56 @@ function navigate(view){document.querySelectorAll('[id^="view-"]').forEach(el=>e
 document.querySelectorAll('.navitem').forEach(b=>b.onclick=()=>navigate(b.dataset.view));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadQuotes(){const {data,error}=await db.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(200);if(error){$('#quotesTable').textContent=error.message;return []}const rows=data||[];$('#quotesTable').innerHTML=rows.length?'<table class="w-full text-left text-sm"><thead><tr class="border-b text-slate-500"><th class="p-3">Date</th><th class="p-3">Client</th><th class="p-3">Service</th><th class="p-3">Message</th><th class="p-3">Statut</th></tr></thead><tbody>'+rows.map(q=>'<tr class="border-b align-top"><td class="p-3 whitespace-nowrap">'+new Date(q.created_at).toLocaleString('fr-FR')+'</td><td class="p-3"><b>'+esc(q.full_name)+'</b><br>'+esc(q.email)+'<br>'+esc(q.phone)+'</td><td class="p-3">'+esc(q.service)+'</td><td class="p-3 min-w-48">'+esc(q.message)+'</td><td class="p-3"><select class="field min-w-32 quote-status" data-id="'+q.id+'">'+[['new','Nouvelle'],['in_review','En étude'],['quoted','Devis envoyé'],['won','Gagnée'],['closed','Clôturée']].map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table>':'<p class="text-slate-500 p-4">Aucune demande reçue.</p>';document.querySelectorAll('.quote-status').forEach(s=>s.onchange=async()=>{const {error}=await db.from('quote_requests').update({status:s.value,updated_at:new Date().toISOString()}).eq('id',s.dataset.id);toast(error?error.message:'Statut mis à jour');if(!error)refreshOverview()});return rows}
-async function refreshOverview(){const [q,p]=await Promise.all([db.from('quote_requests').select('id,status',{count:'exact'}),db.from('site_projects').select('id',{count:'exact'}).eq('published',true)]);const arr=q.data||[];$('#kpiTotal').textContent=q.count??arr.length;$('#kpiNew').textContent=arr.filter(x=>x.status==='new').length;$('#kpiProgress').textContent=arr.filter(x=>['in_review','quoted'].includes(x.status)).length;$('#kpiProjects').textContent=p.count??(p.data||[]).length;const recent=await db.from('quote_requests').select('full_name,service,status,created_at').order('created_at',{ascending:false}).limit(5);$('#recentQuotes').innerHTML=recent.data?.length?'<table class="w-full text-left"><tbody>'+recent.data.map(q=>'<tr class="border-b"><td class="py-3 pr-4">'+esc(q.full_name)+'</td><td class="py-3 pr-4">'+esc(q.service)+'</td><td class="py-3 pr-4">'+esc(q.status)+'</td><td class="py-3 text-slate-500">'+new Date(q.created_at).toLocaleDateString('fr-FR')+'</td></tr>').join('')+'</tbody></table>':'<p class="text-slate-500">Aucune demande pour le moment.</p>'}
+async function refreshOverview(){
+ const set=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
+ const since=new Date();since.setDate(since.getDate()-6);since.setHours(0,0,0,0);
+ const sinceIso=since.toISOString();
+ const [total,newOnes,progress,won,closed,projects,articles,week,recent]=await Promise.all([
+  db.from('quote_requests').select('id',{count:'exact',head:true}),
+  db.from('quote_requests').select('id',{count:'exact',head:true}).eq('status','new'),
+  db.from('quote_requests').select('id',{count:'exact',head:true}).in('status',['in_review','quoted']),
+  db.from('quote_requests').select('id',{count:'exact',head:true}).eq('status','won'),
+  db.from('quote_requests').select('id',{count:'exact',head:true}).eq('status','closed'),
+  db.from('site_projects').select('id',{count:'exact',head:true}).eq('published',true),
+  db.from('articles').select('id',{count:'exact',head:true}).eq('status','published'),
+  db.from('quote_requests').select('created_at').gte('created_at',sinceIso).order('created_at',{ascending:true}).limit(1000),
+  db.from('quote_requests').select('full_name,service,status,created_at').order('created_at',{ascending:false}).limit(5)
+ ]);
+ const errors=[total,newOnes,progress,won,closed,projects,articles,week,recent].filter(x=>x.error);
+ if(errors.length)console.error('Dashboard IMBS — erreurs de chargement:',errors.map(x=>x.error));
+ set('kpiTotal',total.count??'—');set('kpiNew',newOnes.count??'—');set('kpiProgress',progress.count??'—');set('kpiWon',won.count??'—');set('kpiProjects',projects.count??'—');set('kpiArticles',articles.count??'—');
+ const statuses=[
+  {key:'new',label:'Nouvelles',count:newOnes.count||0,color:'#d6a84f'},
+  {key:'in_review',label:'En étude',count:0,color:'#3985b8'},
+  {key:'quoted',label:'Devis envoyé',count:0,color:'#124b78'},
+  {key:'won',label:'Gagnées',count:won.count||0,color:'#16845b'},
+  {key:'closed',label:'Clôturées',count:closed.count||0,color:'#94a3b8'}
+ ];
+ const [inReview,quoted]=await Promise.all([
+  db.from('quote_requests').select('id',{count:'exact',head:true}).eq('status','in_review'),
+  db.from('quote_requests').select('id',{count:'exact',head:true}).eq('status','quoted')
+ ]);
+ statuses.find(x=>x.key==='in_review').count=inReview.count||0;
+ statuses.find(x=>x.key==='quoted').count=quoted.count||0;
+ const statusBox=$('#dashboardStatusChart');
+ if(statusBox){
+  const max=Math.max(1,...statuses.map(x=>x.count));
+  statusBox.innerHTML=statuses.map(x=>'<div class="space-y-2"><div class="dashboard-status-row"><span class="text-xs text-slate-600">'+x.label+'</span><div class="dashboard-status-track"><div class="dashboard-status-fill" style="width:'+Math.round(x.count/max*100)+'%;background:'+x.color+'"></div></div><b class="text-xs text-right text-slate-700">'+x.count+'</b></div></div>').join('');
+ }
+ const chart=$('#dashboardActivityChart');
+ if(chart){
+  const rows=week.data||[],days=[];
+  for(let i=0;i<7;i++){const day=new Date(since);day.setDate(since.getDate()+i);const key=day.toISOString().slice(0,10);days.push({key,label:day.toLocaleDateString('fr-FR',{weekday:'short'}),count:rows.filter(x=>String(x.created_at).slice(0,10)===key).length})}
+  const max=Math.max(1,...days.map(x=>x.count));
+  chart.innerHTML=days.map(d=>'<div class="min-w-0 text-center"><div class="dashboard-bar-wrap"><div class="dashboard-bar" title="'+d.count+' demande(s)" style="height:'+Math.max(8,Math.round(d.count/max*100))+'%;opacity:'+(d.count?1:.25)+'"></div></div><p class="text-[11px] text-slate-500 mt-2">'+d.label+'</p><p class="text-xs font-bold text-imbs-navy">'+d.count+'</p></div>').join('');
+ }
+ const recentBox=$('#recentQuotes');
+ if(recentBox){
+  const rows=recent.data||[];
+  const labels={new:'Nouvelle',in_review:'En étude',quoted:'Devis envoyé',won:'Gagnée',closed:'Clôturée'};
+  recentBox.innerHTML=rows.length?'<table class="w-full text-left"><thead><tr class="border-b text-xs text-slate-400"><th class="py-2 pr-3 font-semibold">Client</th><th class="py-2 pr-3 font-semibold">Service</th><th class="py-2 pr-3 font-semibold">Statut</th><th class="py-2 font-semibold">Date</th></tr></thead><tbody>'+rows.map(q=>'<tr class="border-b last:border-0"><td class="py-3 pr-3 font-semibold text-slate-700">'+esc(q.full_name)+'</td><td class="py-3 pr-3 text-slate-600">'+esc(q.service)+'</td><td class="py-3 pr-3"><span class="status">'+(labels[q.status]||esc(q.status||'—'))+'</span></td><td class="py-3 whitespace-nowrap text-xs text-slate-500">'+new Date(q.created_at).toLocaleDateString('fr-FR')+'</td></tr>').join('')+'</tbody></table>':'<p class="text-slate-500 py-4">Aucune demande reçue pour le moment.</p>';
+ }
+}
 async function loadProjects(){const {data,error}=await db.from('site_projects').select('*').order('created_at',{ascending:false});if(error){$('#projectsList').textContent=error.message;return}$('#projectsList').innerHTML=(data||[]).map(p=>'<article class="border rounded-lg overflow-hidden"><img src="'+esc(p.image_url||'https://placehold.co/640x360?text=IMBS+GROUP')+'" alt="" class="w-full h-40 object-cover"><div class="p-4"><p class="font-bold">'+esc(p.title)+'</p><p class="text-xs text-slate-500 mt-1">'+esc(p.category)+' · '+(p.published?'Publié':'Brouillon')+'</p><p class="text-sm text-slate-600 mt-2">'+esc(p.description||'')+'</p><div class="flex gap-2 mt-4"><button class="btn btn-light text-xs edit-project" data-id="'+p.id+'">Modifier</button><button class="btn btn-light text-xs text-red-700 delete-project" data-id="'+p.id+'">Supprimer</button></div></div></article>').join('')||'<p class="text-slate-500">Aucune réalisation enregistrée.</p>';document.querySelectorAll('.edit-project').forEach(b=>b.onclick=()=>editProject(data.find(p=>p.id===b.dataset.id)));document.querySelectorAll('.delete-project').forEach(b=>b.onclick=()=>deleteProject(b.dataset.id))}
 function editProject(p){const f=$('#projectForm');for(const k of ['id','title','category','description','location','image_url'])f.elements[k].value=p[k]||'';f.elements.published.checked=p.published;f.elements.featured.checked=p.featured;f.scrollIntoView({behavior:'smooth'})}
 async function deleteProject(id){if(!confirm('Supprimer cette réalisation ?'))return;const {error}=await db.from('site_projects').delete().eq('id',id);toast(error?error.message:'Réalisation supprimée');if(!error){loadProjects();refreshOverview()}}
@@ -87,6 +136,7 @@ $('#contentForm').addEventListener('submit',async e=>{
 $('#reloadContent')?.addEventListener('click',loadContent);
 async function refreshAll(){await Promise.all([refreshOverview(),loadQuotes(),loadProjects(),loadContent()])}
 $('#refreshQuotes').onclick=loadQuotes;
+$('#refreshDashboard')?.addEventListener('click',async()=>{const b=$('#refreshDashboard');b.disabled=true;b.textContent='Actualisation…';try{await refreshOverview()}finally{b.disabled=false;b.textContent='↻ Actualiser'}});
 
 /* Extensions de l'espace administrateur IMBS GROUP */
 const extraNav = [
