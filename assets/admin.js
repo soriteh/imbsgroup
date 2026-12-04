@@ -46,7 +46,7 @@ db.auth.onAuthStateChange((event,session)=>{
  });
 });
 function navigate(view){document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));$('#view-'+view).classList.remove('hidden-view');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres'})[view]||view}
-document.querySelectorAll('.navitem').forEach(b=>b.onclick=()=>navigate(b.dataset.view));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
+document.addEventListener('click',e=>{const b=e.target.closest('.navitem');if(b&&b.dataset.view)navigate(b.dataset.view)});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadQuotes(){const {data,error}=await db.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(200);if(error){$('#quotesTable').textContent=error.message;return []}const rows=data||[];$('#quotesTable').innerHTML=rows.length?'<table class="w-full text-left text-sm"><thead><tr class="border-b text-slate-500"><th class="p-3">Date</th><th class="p-3">Client</th><th class="p-3">Service</th><th class="p-3">Message</th><th class="p-3">Statut</th></tr></thead><tbody>'+rows.map(q=>'<tr class="border-b align-top"><td class="p-3 whitespace-nowrap">'+new Date(q.created_at).toLocaleString('fr-FR')+'</td><td class="p-3"><b>'+esc(q.full_name)+'</b><br>'+esc(q.email)+'<br>'+esc(q.phone)+'</td><td class="p-3">'+esc(q.service)+'</td><td class="p-3 min-w-48">'+esc(q.message)+'</td><td class="p-3"><select class="field min-w-32 quote-status" data-id="'+q.id+'">'+[['new','Nouvelle'],['in_review','En étude'],['quoted','Devis envoyé'],['won','Gagnée'],['closed','Clôturée']].map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table>':'<p class="text-slate-500 p-4">Aucune demande reçue.</p>';document.querySelectorAll('.quote-status').forEach(s=>s.onchange=async()=>{const {error}=await db.from('quote_requests').update({status:s.value,updated_at:new Date().toISOString()}).eq('id',s.dataset.id);toast(error?error.message:'Statut mis à jour');if(!error)refreshOverview()});return rows}
 async function refreshOverview(){
@@ -257,11 +257,19 @@ $('#quotesTable')?.addEventListener('click',async e=>{
  toast(error?error.message:'Note interne enregistrée');
 });
 
-/* Navigation mobile */
-const mobileNav=document.createElement('div');
-mobileNav.className='lg:hidden bg-white border-b px-5 py-3';
-mobileNav.innerHTML='<label class="text-xs font-semibold text-slate-500 block mb-1" for="mobileAdminNav">Navigation administrateur</label><select id="mobileAdminNav" class="field"><option value="overview">Vue d’ensemble</option><option value="quotes">Demandes de devis</option><option value="projects">Réalisations</option><option value="articles">Actualités</option><option value="categories">Catégories</option><option value="content">Contenus du site</option><option value="logs">Journal d’activité</option><option value="settings">Paramètres</option></select>';
-document.querySelector('main header')?.after(mobileNav);
-$('#mobileAdminNav')?.addEventListener('change',e=>navigate(e.target.value));
+/* Menu latéral responsive : tiroir mobile et fermeture après navigation */
+const sidebar=$('#adminSidebar'),backdrop=$('#sidebarBackdrop'),openSidebar=$('#openSidebar'),closeSidebar=$('#closeSidebar');
+function setSidebarOpen(open){
+ if(!sidebar||!backdrop)return;
+ sidebar.classList.toggle('-translate-x-full',!open);
+ backdrop.classList.toggle('hidden',!open);
+ document.body.classList.toggle('sidebar-open',open);
+ openSidebar?.setAttribute('aria-expanded',String(open));
+}
+openSidebar?.addEventListener('click',()=>setSidebarOpen(true));
+closeSidebar?.addEventListener('click',()=>setSidebarOpen(false));
+backdrop?.addEventListener('click',()=>setSidebarOpen(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setSidebarOpen(false)});
+window.addEventListener('resize',()=>{if(window.innerWidth>=1024)setSidebarOpen(false)});
 const priorNavigate=navigate;
-navigate=function(view){priorNavigate(view);const select=$('#mobileAdminNav');if(select)select.value=view};
+navigate=function(view){priorNavigate(view);setSidebarOpen(false)};
