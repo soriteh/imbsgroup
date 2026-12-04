@@ -8,7 +8,7 @@ let currentAdminRole='';
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden-view');setTimeout(()=>t.classList.add('hidden-view'),3500)}
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 async function requireAdmin(session){const {data,error}=await db.from('imbs_admins').select('role,active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.active){await db.auth.signOut();throw new Error('Ce compte ne dispose pas des droits administrateur.')}return data}
-async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.remove('hidden');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Utilisateur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';lucide.createIcons();await refreshAll()}
+async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.remove('hidden');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Utilisateur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';await loadAdminProfile(session.user,admin.role);lucide.createIcons();await refreshAll()}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,email=String(form.elements.email.value||'').trim().toLowerCase(),password=form.elements.password.value,button=form.querySelector('button[type="submit"]');loginMessage.classList.remove('text-red-600');loginMessage.classList.add('text-slate-600');if(!email||!password){loginMessage.textContent='Renseignez votre adresse e-mail et votre mot de passe.';return}button.disabled=true;button.textContent='Connexion…';loginMessage.textContent='Vérification des identifiants…';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('Aucune session n’a été créée. Réessayez.');loginMessage.textContent='Identifiants acceptés. Ouverture de votre espace…';}catch(error){console.error('Erreur de connexion IMBS:',error);loginMessage.classList.remove('text-slate-600');loginMessage.classList.add('text-red-600');loginMessage.textContent='Connexion impossible : '+(error.message||'erreur inconnue')+'. Vérifiez l’adresse e-mail et le mot de passe. Si le mot de passe est inconnu, utilisez « Mot de passe oublié ? ».';}finally{button.disabled=false;button.textContent='Se connecter';}});
 $('#resetPassword').addEventListener('click',async(e)=>{
  e.preventDefault();
@@ -141,11 +141,12 @@ $('#refreshDashboard')?.addEventListener('click',async()=>{const b=$('#refreshDa
 
 /* Extensions de l'espace administrateur IMBS GROUP */
 const extraNav = [
+  ['profile','user-round','Mon profil'],
   ['articles','newspaper','Actualités'],
   ['categories','tags','Catégories'],
   ['logs','history','Journal d’activité']
 ];
-const nav = document.querySelector('aside nav');
+let activeProfileUser=null;\nconst nav = document.querySelector('aside nav');
 extraNav.forEach(([view,icon,label])=>{
   if(!nav.querySelector('[data-view="'+view+'"]')){
     const b=document.createElement('button');
@@ -157,6 +158,7 @@ extraNav.forEach(([view,icon,label])=>{
 });
 const host=document.querySelector('main .max-w-7xl');
 const extraViews = [
+'<section id="view-profile" class="hidden-view space-y-6"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-imbs-blue">Compte personnel</p><h2 class="text-2xl font-extrabold text-imbs-navy mt-1">Mon profil</h2><p class="text-sm text-slate-500 mt-1">Gérez les informations personnelles associées à votre accès administrateur.</p></div><div class="grid lg:grid-cols-3 gap-5"><article class="bg-white rounded-xl border border-slate-200 p-6 lg:col-span-1"><div class="flex flex-col items-center text-center"><div id="profileAvatar" class="w-24 h-24 rounded-full bg-imbs-navy text-white grid place-items-center text-2xl font-extrabold">IM</div><h3 id="profileNamePreview" class="font-bold text-imbs-navy text-lg mt-4">Administrateur</h3><p id="profileRolePreview" class="text-sm text-slate-500 mt-1">Administrateur</p><p id="profileEmailPreview" class="text-xs text-slate-500 mt-3 break-all">—</p><span class="status mt-4">Compte actif</span></div></article><article class="bg-white rounded-xl border border-slate-200 p-5 lg:p-6 lg:col-span-2"><div class="mb-5"><h3 class="font-bold text-imbs-navy text-lg">Informations personnelles</h3><p class="text-sm text-slate-500 mt-1">Les modifications sont enregistrées dans votre profil IMBS GROUP.</p></div><form id="profileForm" class="space-y-4"><label class="block text-sm font-semibold">Nom complet<input class="field mt-1" name="full_name" type="text" maxlength="120" required placeholder="Votre nom et prénom"></label><label class="block text-sm font-semibold">Téléphone<input class="field mt-1" name="phone" type="tel" maxlength="30" placeholder="Ex. +224 6XX XX XX XX"></label><div><label class="block text-sm font-semibold">Adresse e-mail</label><input id="profileEmailField" class="field mt-1 bg-slate-50 text-slate-500" type="email" readonly aria-describedby="profileEmailHelp"><p id="profileEmailHelp" class="text-xs text-slate-500 mt-1">L’adresse e-mail de connexion ne peut pas être modifiée depuis ce formulaire.</p></div><div class="flex flex-wrap items-center gap-3 pt-2"><button id="saveProfile" class="btn btn-primary" type="submit">Enregistrer le profil</button><span id="profileMessage" class="text-xs text-slate-500" role="status"></span></div></form></article></div><div class="bg-white rounded-xl border border-slate-200 p-5"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 grid place-items-center"><i data-lucide="shield-check" class="w-5 h-5"></i></span><div><h3 class="font-bold text-imbs-navy">Sécurité du compte</h3><p class="text-sm text-slate-500">Pour modifier votre mot de passe, utilisez Paramètres → Sécurité du compte.</p></div><button type="button" class="btn btn-light ml-auto" data-open-settings>Paramètres de sécurité</button></div></div></section>',
 '<section id="view-articles" class="hidden-view space-y-5"><div class="bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Rédiger une actualité</h2><form id="articleForm" class="grid md:grid-cols-2 gap-4"><input type="hidden" name="id"><label class="text-sm font-semibold">Titre<input class="field mt-1" name="title" required minlength="3"></label><label class="text-sm font-semibold">Catégorie<select class="field mt-1" name="category_id" id="articleCategory"><option value="">Sans catégorie</option></select></label><label class="text-sm font-semibold md:col-span-2">Résumé<textarea class="field mt-1" name="excerpt" rows="2"></textarea></label><label class="text-sm font-semibold md:col-span-2">Contenu<textarea class="field mt-1" name="body" rows="8" required></textarea></label><label class="text-sm font-semibold">Image de couverture<input class="field mt-1" name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="text-sm font-semibold">Ou URL de couverture<input class="field mt-1" name="cover_image_url" type="url"></label><label class="text-sm font-semibold">Publication<select class="field mt-1" name="status"><option value="draft">Brouillon</option><option value="published">Publié</option><option value="archived">Archivé</option></select></label><div class="md:col-span-2 flex gap-2"><button class="btn btn-primary" type="submit">Enregistrer l’actualité</button><button class="btn btn-light" id="resetArticle" type="button">Nouveau</button></div></form></div><div class="bg-white rounded-xl border p-5"><div class="flex justify-between items-center mb-4"><h2 class="font-bold text-lg">Toutes les actualités</h2><button id="reloadArticles" class="btn btn-light">Actualiser</button></div><div id="articlesList" class="space-y-3">Chargement…</div></div></section>',
 '<section id="view-categories" class="hidden-view bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Catégories d’actualités</h2><form id="categoryForm" class="flex flex-col sm:flex-row gap-3 mb-5"><input class="field" name="name" required placeholder="Nom de la catégorie"><button class="btn btn-primary">Ajouter</button></form><div id="categoriesList" class="space-y-2">Chargement…</div></section>',
 '<section id="view-logs" class="hidden-view bg-white rounded-xl border p-5"><div class="flex justify-between items-center mb-4"><div><h2 class="font-bold text-lg">Journal d’activité</h2><p class="text-sm text-slate-500">Historique des opérations enregistrées dans l’administration.</p></div><button id="reloadLogs" class="btn btn-light">Actualiser</button></div><div id="logsList" class="overflow-x-auto">Chargement…</div></section>'
@@ -168,12 +170,46 @@ navigate = function(view){
   const target=$('#view-'+view);if(target)target.classList.remove('hidden-view');
   document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   $('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',articles:'Actualités',categories:'Catégories',logs:'Journal d’activité'})[view]||view;
-  if(view==='articles'){loadCategories();loadArticles()}
+  if(view==='profile'&&activeProfileUser)loadAdminProfile(activeProfileUser,currentAdminRole);\n  if(view==='articles'){loadCategories();loadArticles()}
   if(view==='categories')loadCategories();
   if(view==='logs')loadLogs();
 };
-nav.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)navigate(b.dataset.view)});
-async function loadCategories(){
+nav.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)navigate(b.dataset.view)});\ndocument.querySelector('[data-open-settings]')?.addEventListener('click',()=>navigate('settings'));
+
+async function loadAdminProfile(user,role){
+ activeProfileUser=user;
+ const {data,error}=await db.from('profiles').select('full_name,phone').eq('id',user.id).maybeSingle();
+ if(error)console.warn('Lecture du profil:',error.message);
+ const fullName=data?.full_name||user.user_metadata?.full_name||user.user_metadata?.name||'';
+ const phone=data?.phone||user.user_metadata?.phone||'';
+ const email=user.email||'';
+ const initials=(fullName||email||'IM').trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'IM';
+ const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Utilisateur'};
+ const roleLabel=roleLabels[role]||role||'Administrateur';
+ const put=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
+ put('adminDisplayName',fullName||'Administrateur');put('adminAvatar',initials);
+ put('profileNamePreview',fullName||'Administrateur');put('profileRolePreview',roleLabel);put('profileEmailPreview',email);
+ put('profileAvatar',initials);put('profileEmailField',email);
+ const form=$('#profileForm');if(form){form.elements.full_name.value=fullName;form.elements.phone.value=phone}
+}
+$('#sidebarProfile')?.addEventListener('click',()=>navigate('profile'));
+$('#profileForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();if(!activeProfileUser)return;
+ const form=e.currentTarget,button=$('#saveProfile'),message=$('#profileMessage');
+ const fullName=form.elements.full_name.value.trim(),phone=form.elements.phone.value.trim();
+ if(!fullName){message.textContent='Le nom complet est obligatoire.';return}
+ button.disabled=true;button.textContent='Enregistrement…';message.textContent='Enregistrement du profil…';
+ const payload={id:activeProfileUser.id,full_name:fullName,phone,updated_at:new Date().toISOString()};
+ const {error}=await db.from('profiles').upsert(payload,{onConflict:'id'});
+ if(error){button.disabled=false;button.textContent='Enregistrer le profil';message.textContent='Échec : '+error.message;return}
+ const {error:metaError}=await db.auth.updateUser({data:{full_name:fullName,phone}});
+ button.disabled=false;button.textContent='Enregistrer le profil';
+ if(metaError){message.textContent='Profil enregistré, mais les métadonnées du compte n’ont pas été actualisées : '+metaError.message;return}
+ await loadAdminProfile({...activeProfileUser,user_metadata:{...(activeProfileUser.user_metadata||{}),full_name:fullName,phone}},currentAdminRole);
+ message.textContent='Profil mis à jour avec succès.';toast('Votre profil a été mis à jour.');
+});
+document.querySelector('[data-open-settings]')?.addEventListener('click',()=>navigate('settings'));
+\nasync function loadCategories(){
  const {data,error}=await db.from('article_categories').select('*').order('name');
  if(error){if($('#categoriesList'))$('#categoriesList').textContent=error.message;return}
  const rows=data||[];
