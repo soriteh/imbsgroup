@@ -271,6 +271,63 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
 #recentQuotes table tbody tr:hover{background:#fbf8f1!important}
 @media(max-width:767px){.dashboard-heading{padding:18px!important}.dashboard-kpi{min-height:118px!important}.dashboard-kpi-value{font-size:25px!important}.dashboard-panel{padding:16px!important}}
 
+
+/* Gestion des demandes de devis — Corporate Premium */
+.quote-management{--quote-ink:#102a43;--quote-muted:#718096;--quote-line:#e5ebf2;color:var(--quote-ink)}
+.quote-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:23px 25px;border:1px solid var(--quote-line);border-radius:16px;background:linear-gradient(115deg,#fff 0%,#fff 68%,#f6f8fb 100%);box-shadow:0 4px 16px rgba(16,42,67,.035)}
+.quote-eyebrow{font-size:9px;font-weight:850;letter-spacing:.2em;color:#ad8238}
+.quote-page-heading h2{margin-top:5px;font-size:26px;font-weight:850;letter-spacing:-.05em;color:#0b2945}
+.quote-page-heading>div:first-child>p:last-child{margin-top:5px;font-size:12px;color:#7b8b9b}
+.quote-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.quote-secure{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e5ebf2;border-radius:99px;background:#fff;font-size:10px;color:#687d90;white-space:nowrap}
+.quote-secure i{width:7px;height:7px;border-radius:50%;background:#1b9b6b;box-shadow:0 0 0 3px #1b9b6b18}
+.quote-summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.quote-summary-grid article{display:flex;align-items:center;gap:12px;min-width:0;padding:16px;border:1px solid var(--quote-line);border-radius:13px;background:#fff;box-shadow:0 2px 9px rgba(16,42,67,.03)}
+.quote-summary-icon{width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:11px;font-size:16px;font-weight:800}
+.quote-summary-grid small{display:block;font-size:10px;color:#8191a0;font-weight:650}
+.quote-summary-grid strong{display:block;margin-top:3px;font-size:23px;line-height:1;font-weight:850;letter-spacing:-.04em;color:#102a43;font-variant-numeric:tabular-nums}
+.qsi-total{background:#edf4fa;color:#17618f}.qsi-new{background:#fff6e6;color:#b98732}.qsi-progress{background:#edf7fc;color:#2780ae}.qsi-won{background:#eaf7f0;color:#16845b}.qsi-closed{background:#f1f4f7;color:#68798a}
+.quote-workspace{overflow:hidden;border:1px solid var(--quote-line);border-radius:15px;background:#fff;box-shadow:0 3px 13px rgba(16,42,67,.035)}
+.quote-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 21px;border-bottom:1px solid #edf1f5}
+.quote-toolbar h3{font-size:14px;font-weight:850;color:#102a43}.quote-toolbar p{margin-top:4px;font-size:11px;color:#8493a3}
+.quote-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.quote-search{display:flex;align-items:center;gap:8px;width:min(290px,50vw);height:40px;padding:0 11px;border:1px solid #dfe7ee;border-radius:8px;background:#fff}
+.quote-search i{font-size:20px;color:#8a9aaa;font-style:normal}.quote-search input{width:100%;min-width:0;border:0;outline:0;font-size:11px;color:#29445e;background:transparent}
+.quote-filters select{width:auto;min-width:155px;min-height:40px!important;padding:8px 30px 8px 10px!important;font-size:11px!important}
+#quoteExport{min-height:40px;padding:8px 12px!important;font-size:11px!important;white-space:nowrap}
+#quotesTable{min-height:140px}
+#quotesTable table{min-width:850px!important;border-collapse:separate!important;border-spacing:0!important}
+#quotesTable thead th{position:sticky;top:0;z-index:2;padding:13px 14px!important;background:#f7f9fb!important;border-bottom:1px solid #e8edf2!important;color:#718398!important;font-size:9px!important;letter-spacing:.1em!important;white-space:nowrap}
+#quotesTable tbody td{padding:13px 14px!important;border-bottom:1px solid #eff2f5!important;font-size:11px!important;color:#52677b;vertical-align:middle}
+#quotesTable tbody tr:last-child td{border-bottom:0!important}
+#quotesTable tbody tr:hover{background:#fbfcfd!important}
+.quote-client-name{display:block;font-size:12px;font-weight:800;color:#183650}
+.quote-client-contact{display:block;margin-top:4px;font-size:10px;color:#8493a3;line-height:1.6}
+.quote-service-tag{display:inline-flex;padding:5px 8px;border-radius:6px;background:#f2f6f9;color:#385b76;font-size:10px;font-weight:700}
+.quote-message-preview{display:block;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#718096}
+.quote-status{min-width:130px!important;min-height:34px!important;padding:6px 27px 6px 9px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important}
+.quote-detail-btn{padding:7px 10px;border:1px solid #e3eaf0;border-radius:7px;background:#fff;color:#17618f;font-size:10px;font-weight:750;white-space:nowrap}
+.quote-detail-btn:hover{border-color:#c8d7e4;background:#f7fafc}
+.quote-table-foot{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #edf1f5;background:#fbfcfd;font-size:10px;color:#8a99a8}
+.quote-empty{padding:48px 20px;text-align:center;color:#8a99a8;font-size:12px}
+.quote-modal{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;padding:20px}
+.quote-modal-backdrop{position:absolute;inset:0;background:rgba(5,22,38,.58);backdrop-filter:blur(3px)}
+.quote-modal-card{position:relative;width:min(100%,650px);max-height:min(88vh,800px);overflow:auto;border:1px solid #e4ebf2;border-radius:16px;background:#fff;box-shadow:0 25px 80px rgba(0,0,0,.25)}
+.quote-modal-head{display:flex;justify-content:space-between;align-items:center;padding:21px 24px;border-bottom:1px solid #edf1f5}
+.quote-modal-head h3{margin-top:4px;font-size:19px;font-weight:850;color:#102a43}
+.quote-modal-close{width:34px;height:34px;border:1px solid #e5ebf2;border-radius:9px;color:#64788b;font-size:22px}
+.quote-detail-content{padding:22px 24px}
+.quote-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quote-detail-item{padding:12px;border:1px solid #edf1f5;border-radius:9px;background:#fbfcfd}
+.quote-detail-item small{display:block;font-size:9px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#91a0ae}
+.quote-detail-item strong{display:block;margin-top:6px;font-size:12px;color:#29445e;overflow-wrap:anywhere}
+.quote-detail-message{margin-top:14px;padding:15px;border:1px solid #edf1f5;border-radius:10px;background:#fbfcfd}
+.quote-detail-message small{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#91a0ae}
+.quote-detail-message p{margin-top:8px;font-size:12px;line-height:1.7;color:#425a70;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){.quote-page-heading{align-items:flex-start;flex-direction:column}.quote-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.quote-toolbar{align-items:flex-start;flex-direction:column}.quote-filters{width:100%}.quote-search{flex:1;width:auto}}
+@media(max-width:600px){.quote-page-heading{padding:18px}.quote-page-heading h2{font-size:23px}.quote-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quote-summary-grid article{padding:12px;gap:9px}.quote-summary-icon{width:32px;height:32px}.quote-summary-grid strong{font-size:20px}.quote-toolbar{padding:16px}.quote-filters{display:grid;grid-template-columns:1fr 1fr}.quote-search{grid-column:1/-1;width:100%;min-height:40px}.quote-filters select{width:100%;min-width:0}.quote-table-foot{flex-direction:column}.quote-detail-grid{grid-template-columns:1fr}.quote-detail-content{padding:16px}.quote-modal-head{padding:17px}}
+@media(prefers-reduced-motion:reduce){.quote-management *{scroll-behavior:auto!important;transition:none!important}}
+
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="pageLoadingCover" role="status" aria-live="polite" aria-label="Chargement de l’administration IMBS GROUP"><div class="loading-panel"><div class="loading-eyebrow"><span></span> ESPACE ADMINISTRATEUR</div><div class="loading-brand"><span class="loading-orbit loading-orbit-one"></span><span class="loading-orbit loading-orbit-two"></span><div class="loading-logo-plate"><img src="assets/imbs-logo.svg" alt="IMBS GROUP"></div></div><p class="loading-title">IMBS <strong>GROUP</strong></p><small class="loading-subtitle">Votre espace de gestion se prépare</small><div class="loading-progress"><span></span></div><small class="loading-caption">Chargement sécurisé en cours</small></div></div>
@@ -324,7 +381,22 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
  </div></article>
 </div>
 </section>
-<section id="view-quotes" class="hidden-view bg-white rounded-xl border p-5 lg:p-6"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5"><div><h2 class="font-bold text-lg">Demandes de devis</h2><p class="text-sm text-slate-500">Consultez les demandes reçues depuis le formulaire du site.</p></div><button id="refreshQuotes" class="btn btn-light">Actualiser</button></div><div id="quotesTable" class="overflow-x-auto">Chargement…</div></section>
+<section id="view-quotes" class="hidden-view space-y-5 quote-management">
+ <div class="quote-page-heading"><div><p class="quote-eyebrow">GESTION COMMERCIALE · IMBS GROUP</p><h2>Demandes de devis</h2><p>Centralisez les demandes clients, qualifiez les besoins et suivez chaque opportunité jusqu’à sa clôture.</p></div><div class="quote-heading-actions"><span class="quote-secure"><i></i> Données synchronisées</span><button id="refreshQuotes" class="btn btn-light">↻ Actualiser</button></div></div>
+ <div id="quoteSummary" class="quote-summary-grid">
+  <article><span class="quote-summary-icon qsi-total">▤</span><div><small>Total affiché</small><strong id="quoteCountTotal">—</strong></div></article>
+  <article><span class="quote-summary-icon qsi-new">✳</span><div><small>Nouvelles</small><strong id="quoteCountNew">—</strong></div></article>
+  <article><span class="quote-summary-icon qsi-progress">◷</span><div><small>En traitement</small><strong id="quoteCountProgress">—</strong></div></article>
+  <article><span class="quote-summary-icon qsi-won">✓</span><div><small>Gagnées</small><strong id="quoteCountWon">—</strong></div></article>
+  <article><span class="quote-summary-icon qsi-closed">—</span><div><small>Clôturées</small><strong id="quoteCountClosed">—</strong></div></article>
+ </div>
+ <div class="quote-workspace">
+  <div class="quote-toolbar"><div><h3>Registre des demandes</h3><p>Recherchez, filtrez et mettez à jour le suivi commercial.</p></div><div class="quote-filters"><label class="quote-search"><i>⌕</i><input id="quoteSearch" type="search" placeholder="Nom, e-mail, téléphone, service…"></label><select id="quoteStatusFilter" class="field"><option value="all">Tous les statuts</option><option value="new">Nouvelle</option><option value="in_review">En étude</option><option value="quoted">Devis envoyé</option><option value="won">Gagnée</option><option value="closed">Clôturée</option></select><button id="quoteExport" class="btn btn-light">↓ Exporter CSV</button></div></div>
+  <div id="quotesTable" class="overflow-x-auto"><p class="text-slate-400 p-4">Chargement…</p></div>
+  <div class="quote-table-foot"><span id="quoteResultsCount">Chargement des demandes…</span><span>Les changements de statut sont enregistrés dans Supabase.</span></div>
+ </div>
+ <div id="quoteDetailModal" class="quote-modal hidden-view" role="dialog" aria-modal="true" aria-labelledby="quoteDetailTitle"><div class="quote-modal-backdrop" data-close-quote></div><div class="quote-modal-card"><div class="quote-modal-head"><div><p class="quote-eyebrow">FICHE CLIENT</p><h3 id="quoteDetailTitle">Détail de la demande</h3></div><button type="button" class="quote-modal-close" data-close-quote aria-label="Fermer">×</button></div><div id="quoteDetailContent" class="quote-detail-content"></div></div></div>
+</section>
 <section id="view-projects" class="hidden-view space-y-5"><div class="bg-white rounded-xl border p-5 lg:p-6"><h2 class="font-bold text-lg mb-4">Ajouter une réalisation</h2><form id="projectForm" class="grid md:grid-cols-2 gap-4"><input type="hidden" name="id"><label class="text-sm font-semibold">Titre<input class="field mt-1" name="title" required minlength="3"></label><label class="text-sm font-semibold">Catégorie<input class="field mt-1" name="category" placeholder="Construction, immobilier…"></label><label class="text-sm font-semibold md:col-span-2">Description<textarea class="field mt-1" name="description" rows="3"></textarea></label><label class="text-sm font-semibold">Lieu<input class="field mt-1" name="location"></label><label class="text-sm font-semibold">Image (fichier)<input class="field mt-1" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label><label class="text-sm font-semibold md:col-span-2">Ou URL de l'image<input class="field mt-1" name="image_url" type="url" placeholder="https://…"></label><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="published"> Publier sur le site</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="featured"> Mettre en avant</label><div class="md:col-span-2 flex gap-2"><button class="btn btn-primary" type="submit">Enregistrer la réalisation</button><button class="btn btn-light" id="cancelProject" type="button">Réinitialiser</button></div></form></div><div class="bg-white rounded-xl border p-5"><h2 class="font-bold text-lg mb-4">Réalisations enregistrées</h2><div id="projectsList" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">Chargement…</div></div></section>
 <section id="view-content" class="hidden-view space-y-5">
 <div class="bg-white rounded-xl border p-5 lg:p-6">
@@ -404,4 +476,4 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
 </div>
 </section>
 </div></main></div><div id="toast" class="toast hidden-view"></div>
-<script type="module" src="assets/admin.js?v=20261204-15"></script></body></html>
+<script type="module" src="assets/admin.js?v=20261204-16"></script></body></html>
