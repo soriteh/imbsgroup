@@ -1,24 +1,24 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#092746"><title>Administration | IMBS GROUP</title><link rel="icon" href="assets/imbs-logo.svg" type="image/svg+xml"><script defer src="https://cdn.tailwindcss.com"></script><script>tailwind.config={theme:{extend:{colors:{imbs:{navy:'#092746',blue:'#124b78',gold:'#d6a84f'}}}}}</script><script defer src="https://unpkg.com/lucide@latest"></script><style>body{font-family:Inter,system-ui,sans-serif}
-#pageLoadingCover{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(27,91,137,.48) 0%,rgba(9,39,70,.18) 38%,transparent 68%),linear-gradient(135deg,#061629 0%,#092746 52%,#071d35 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#pageLoadingCover{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(27,91,137,.48) 0%,rgba(9,39,70,.18) 38%,transparent 68%),linear-gradient(135deg,#061629 0%,#092746 52%,#071d35 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
 #pageLoadingCover:before,#pageLoadingCover:after{content:"";position:absolute;inset:0;pointer-events:none}
 #pageLoadingCover:before{opacity:.13;background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000,transparent 72%)}
 #pageLoadingCover:after{width:420px;height:420px;inset:50% auto auto 50%;transform:translate(-50%,-50%);border:1px solid rgba(214,168,79,.12);border-radius:50%;box-shadow:0 0 0 42px rgba(214,168,79,.025),0 0 0 84px rgba(214,168,79,.018)}
 #pageLoadingCover.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-#pageLoadingCover .loading-panel{position:relative;z-index:1;width:min(100%,390px);padding:34px 32px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid rgba(255,255,255,.13);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 28px 90px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(18px);animation:imbsPanelIn .7s cubic-bezier(.2,.8,.2,1) both}
+#pageLoadingCover .loading-panel{position:relative;z-index:1;width:min(100%,390px);padding:34px 32px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid rgba(255,255,255,.13);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 28px 90px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(6px);animation:imbsPanelIn .24s cubic-bezier(.2,.8,.2,1) both}
 #pageLoadingCover .loading-eyebrow{display:flex;align-items:center;gap:9px;font-size:9px;font-weight:800;letter-spacing:.23em;color:rgba(255,255,255,.62)}
 #pageLoadingCover .loading-eyebrow span{width:6px;height:6px;border-radius:50%;background:#d6a84f;box-shadow:0 0 12px rgba(214,168,79,.9)}
 #pageLoadingCover .loading-brand{position:relative;width:150px;height:150px;margin:25px 0 17px;display:grid;place-items:center}
 #pageLoadingCover .loading-logo-plate{position:relative;z-index:2;width:104px;height:104px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#eaf0f5);box-shadow:0 12px 38px rgba(0,0,0,.24),inset 0 1px 0 #fff}
-#pageLoadingCover .loading-brand img{width:82px;height:82px;object-fit:contain;animation:imbsLogoFloat 2.2s ease-in-out infinite}
+#pageLoadingCover .loading-brand img{width:82px;height:82px;object-fit:contain;animation:imbsLogoFloat 1.5s ease-in-out infinite}
 #pageLoadingCover .loading-orbit{position:absolute;border:1px solid rgba(255,255,255,.17);border-radius:50%}
-#pageLoadingCover .loading-orbit-one{inset:3px;border-top:2px solid #d6a84f;border-right:2px solid transparent;animation:imbsRingSpin 3.4s linear infinite}
-#pageLoadingCover .loading-orbit-two{inset:14px;border-bottom:1px solid rgba(255,255,255,.48);border-left:1px solid rgba(255,255,255,.35);animation:imbsRingSpin 5s linear infinite reverse}
+#pageLoadingCover .loading-orbit-one{inset:3px;border-top:2px solid #d6a84f;border-right:2px solid transparent;animation:imbsRingSpin 2.2s linear infinite}
+#pageLoadingCover .loading-orbit-two{inset:14px;border-bottom:1px solid rgba(255,255,255,.48);border-left:1px solid rgba(255,255,255,.35);animation:imbsRingSpin 3s linear infinite reverse}
 #pageLoadingCover .loading-title{margin:0;font-size:23px;font-weight:500;letter-spacing:.18em;color:#fff}
 #pageLoadingCover .loading-title strong{font-weight:900;color:#d6a84f}
 #pageLoadingCover .loading-subtitle{margin-top:8px;font-size:12px;color:rgba(255,255,255,.7)}
 #pageLoadingCover .loading-progress{width:100%;height:3px;margin-top:27px;border-radius:20px;background:rgba(255,255,255,.13);overflow:hidden}
-#pageLoadingCover .loading-progress span{display:block;width:38%;height:100%;border-radius:20px;background:linear-gradient(90deg,transparent,#d6a84f,#fff);animation:imbsProgress 1.7s ease-in-out infinite}
+#pageLoadingCover .loading-progress span{display:block;width:38%;height:100%;border-radius:20px;background:linear-gradient(90deg,transparent,#d6a84f,#fff);animation:imbsProgress .9s ease-in-out infinite}
 #pageLoadingCover .loading-caption{margin-top:12px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
 @keyframes imbsRingSpin{to{transform:rotate(360deg)}}
 @keyframes imbsLogoFloat{0%,100%{transform:translateY(0) scale(.97)}50%{transform:translateY(-4px) scale(1.03)}}
