@@ -89,6 +89,45 @@ img[src$="imbs-logo.svg"]{transform-origin:center;animation:imbsLogoRefresh .95s
 #view-articles #articlesList>*:nth-child(3),#view-categories #categoriesList>*:nth-child(3),#view-logs #logsList>*:nth-child(3){animation-delay:.12s}
 @keyframes pageSoftEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){[id^="view-"]:not(.hidden-view),[id^="view-"] *,#view-articles #articlesList>*,#view-categories #categoriesList>*,#view-logs #logsList>*{animation:none!important;transition:none!important;transform:none!important}}
+/* IMBS admin visual refresh */
+:root{--imbs-canvas:#f3f6fa;--imbs-line:#e4ebf2}
+body.bg-slate-100{background:var(--imbs-canvas)!important}
+#adminSidebar{background:linear-gradient(180deg,#071d34,#092746 58%,#0b3153)!important;border:0!important;box-shadow:8px 0 30px #071d3414;color:#fff}
+#adminSidebar>div:first-child{height:88px;border-color:#ffffff1a!important}
+#adminSidebar>div:first-child img{background:#fff;border-radius:12px;padding:5px}
+#adminSidebar>div:first-child p:first-child,#adminSidebar #adminDisplayName{color:#fff!important}
+#adminSidebar>div:first-child p:last-child,#adminSidebar #adminEmail{color:#a9bfd2!important}
+#adminSidebar nav{padding:12px 14px 18px}
+#adminSidebar nav>div p{color:#8fa9bf!important;letter-spacing:.17em}
+#adminSidebar .navitem{color:#c2d0dc!important;border-radius:10px!important;padding:11px 13px!important;font-weight:500;transition:all .2s}
+#adminSidebar .navitem:hover{background:#ffffff12!important;color:#fff!important;transform:translateX(3px)}
+#adminSidebar .navitem.active{background:#d6a84f29!important;color:#fff!important;box-shadow:inset 3px 0 #d6a84f!important}
+#adminSidebar .navitem.active i{color:#d6a84f!important}
+#adminSidebar .navitem i{color:#9bb2c5}
+#adminSidebar>div:last-child{background:#ffffff0d!important;border-color:#ffffff1a!important}
+#adminSidebar #sidebarProfile:hover{background:#ffffff12!important}
+#adminSidebar #logoutBtn{background:#ffffff12!important;color:#eaf1f6!important;border:1px solid #ffffff20}
+main.lg\:ml-72{background:var(--imbs-canvas)}
+main>header{min-height:82px!important;padding:15px clamp(16px,3vw,38px)!important;background:#ffffffed!important;border-color:var(--imbs-line)!important;box-shadow:0 4px 18px #162b4308}
+#pageTitle{font-size:clamp(19px,2vw,25px)!important;letter-spacing:-.035em}
+main>header p{color:#8190a2!important}
+main>div.max-w-7xl{max-width:1500px!important;padding:clamp(16px,2.4vw,34px)!important}
+[id^="view-"] .bg-white,[id^="view-"] article.bg-white{border:1px solid var(--imbs-line)!important;border-radius:14px!important;box-shadow:0 3px 14px #122b4409!important}
+[id^="view-"] .bg-white:hover,[id^="view-"] article.bg-white:hover{box-shadow:0 12px 28px #122b4412!important;border-color:#d3dee8!important}
+[id^="view-"] .field{min-height:43px;border:1px solid #dce4ec!important;border-radius:9px!important;background:#fff;box-shadow:none!important}
+[id^="view-"] .field:focus{border-color:#4b7fa5!important;box-shadow:0 0 0 3px #124b781a!important}
+[id^="view-"] .btn{border-radius:9px!important;padding:10px 15px!important}
+[id^="view-"] .btn-primary{background:linear-gradient(135deg,#092746,#124b78)!important;box-shadow:0 5px 12px #0927461f}
+[id^="view-"] .btn-light{background:#f5f8fb!important;border:1px solid #e3eaf0!important;color:#29445e!important}
+[id^="view-"] .status{border:1px solid #e4ebf1;background:#f7f9fb;color:#52677c}
+[id^="view-"] table{border-collapse:separate;border-spacing:0;min-width:600px;width:100%}
+[id^="view-"] table thead th{background:#f5f8fb!important;color:#61758a!important;font-size:10px;text-transform:uppercase;letter-spacing:.09em;padding:13px!important;border-bottom:1px solid var(--imbs-line)}
+[id^="view-"] table tbody td{padding:13px!important;border-bottom:1px solid #edf1f5}
+#view-overview .grid>article{border-radius:14px!important;padding:19px!important}
+#view-overview [id^="kpi"]{font-size:clamp(23px,2vw,30px)!important;letter-spacing:-.04em;color:#092746}
+#openSidebar{border-radius:10px!important;background:#f7f9fb}
+@media(max-width:1023px){#adminSidebar{box-shadow:16px 0 45px #0003}main>div.max-w-7xl{padding:17px!important}}
+@media(max-width:640px){main>header{min-height:70px!important}main>header .btn{padding:8px 10px!important}#view-overview .grid{gap:11px!important}#view-overview .grid>article{padding:14px!important}}
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="pageLoadingCover" role="status" aria-live="polite" aria-label="Chargement de l’administration IMBS GROUP"><div class="loading-panel"><div class="loading-eyebrow"><span></span> ESPACE ADMINISTRATEUR</div><div class="loading-brand"><span class="loading-orbit loading-orbit-one"></span><span class="loading-orbit loading-orbit-two"></span><div class="loading-logo-plate"><img src="assets/imbs-logo.svg" alt="IMBS GROUP"></div></div><p class="loading-title">IMBS <strong>GROUP</strong></p><small class="loading-subtitle">Votre espace de gestion se prépare</small><div class="loading-progress"><span></span></div><small class="loading-caption">Chargement sécurisé en cours</small></div></div>
@@ -220,4 +259,4 @@ img[src$="imbs-logo.svg"]{transform-origin:center;animation:imbsLogoRefresh .95s
 </div>
 </section>
 </div></main></div><div id="toast" class="toast hidden-view"></div>
-<script type="module" src="assets/admin.js?v=20261204-8"></script></body></html>
+<script type="module" src="assets/admin.js?v=20261204-9"></script></body></html>
