@@ -24,7 +24,7 @@ async function showNews(){
  if(error){root.innerHTML='<p class="text-slate-500">Les actualités ne sont pas disponibles pour le moment.</p>';return}
  if(!data?.length){root.innerHTML='<p class="text-slate-500">Aucune actualité publiée pour le moment.</p>';return}
  root.innerHTML=data.map(article=>{
-  const summary=article.excerpt||String(article.body||'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,180);
+  const summary=article.excerpt||String(article.body||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
   const date=article.published_at?new Date(article.published_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}):'';
   return '<article class="reveal bg-white border border-slate-200 rounded-sm overflow-hidden shadow-sm"><img src="'+clean(article.cover_image_url||'https://placehold.co/900x560?text=IMBS+GROUP')+'" alt="'+clean(article.title)+'" loading="lazy" class="w-full h-52 object-cover"><div class="p-6">'+(date?'<p class="text-xs font-semibold text-imbs-blue">'+clean(date)+'</p>':'')+'<h3 class="text-xl font-extrabold text-imbs-navy mt-2">'+clean(article.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(summary)+'</p><a href="#contact" class="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-imbs-blue hover:text-imbs-navy">En savoir plus <span aria-hidden="true">→</span></a></div></article>';
  }).join('');
