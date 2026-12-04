@@ -114,14 +114,7 @@ const contentDefaults={
  projects_kicker:'Nos réalisations',projects_title:'Des projets concrets, des engagements tenus.',projects_description:'Découvrez une sélection de projets publiés par notre équipe.',
  cta_kicker:'Votre prochain projet',cta_title:'Construisons ensemble une solution adaptée à vos besoins.',
  contact_kicker:'Contact',contact_title:'Parlons de votre projet.',contact_description:'Notre équipe est à votre écoute pour étudier votre demande et vous orienter vers la solution appropriée.',
- address:'Hamdallaye, Conakry
-République de Guinée',phones:'+224 629 12 12 49
-+224 626 97 92 75
-+224 622 27 66 42
-+224 620 47 91 50
-+224 626 51 64 62',emails:'contact@imbsgroup.com
-morynabe2010@gmail.com
-morynabe2010@yahoo.fr',footer_slogan:'Un partenaire. Des solutions multiples.'
+ address:'Hamdallaye, Conakry\\nRépublique de Guinée',phones:'+224 629 12 12 49\\n+224 626 97 92 75\\n+224 622 27 66 42\\n+224 620 47 91 50\\n+224 626 51 64 62',emails:'contact@imbsgroup.com\\nmorynabe2010@gmail.com\\nmorynabe2010@yahoo.fr',footer_slogan:'Un partenaire. Des solutions multiples.'
 };
 async function loadContent(){
  const form=$('#contentForm');if(!form)return;
