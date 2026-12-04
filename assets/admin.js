@@ -3,6 +3,9 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ASSET_BUCKET } from './supabase
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s);
 const loginView=$('#loginView'),recoveryView=$('#recoveryView'),appView=$('#appView'),loginMessage=$('#loginMessage');
+const pageLoadingCover=$('#pageLoadingCover');
+function hidePageLoadingCover(){pageLoadingCover?.classList.add('is-hidden')}
+
 const ADMIN_REDIRECT_URL='https://soriteh.github.io/imbsgroup/admin.html';
 
 /* Horloge et date de la barre supérieure — fuseau de Conakry */
@@ -18,7 +21,7 @@ let currentAdminRole='';
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden-view');setTimeout(()=>t.classList.add('hidden-view'),3500)}
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 async function requireAdmin(session){const {data,error}=await db.from('imbs_admins').select('role,active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.active){await db.auth.signOut();throw new Error('Ce compte ne dispose pas des droits administrateur.')}return data}
-async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.remove('hidden');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Éditeur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';await loadAdminProfile(session.user,admin.role);lucide.createIcons();await refreshAll();const savedView=location.hash.replace(/^#/,'');const allowedViews=['overview','quotes','projects','content','settings','profile','articles','categories','logs','users'];if(allowedViews.includes(savedView))navigate(savedView)}
+async function showApp(session){const admin=await requireAdmin(session);currentAdminRole=admin.role||'';$('#usersNav')?.classList.remove('hidden');loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={super_admin:'Super administrateur',owner:'Propriétaire',admin:'Administrateur',editor:'Éditeur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';await loadAdminProfile(session.user,admin.role);lucide.createIcons();await refreshAll();const savedView=location.hash.replace(/^#/,'');const allowedViews=['overview','quotes','projects','content','settings','profile','articles','categories','logs','users'];if(allowedViews.includes(savedView))navigate(savedView);hidePageLoadingCover()}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,email=String(form.elements.email.value||'').trim().toLowerCase(),password=form.elements.password.value,button=form.querySelector('button[type="submit"]');loginMessage.classList.remove('text-red-600');loginMessage.classList.add('text-slate-600');if(!email||!password){loginMessage.textContent='Renseignez votre adresse e-mail et votre mot de passe.';return}button.disabled=true;button.textContent='Connexion…';loginMessage.textContent='Vérification des identifiants…';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('Aucune session n’a été créée. Réessayez.');loginMessage.textContent='Identifiants acceptés. Ouverture de votre espace…';}catch(error){console.error('Erreur de connexion IMBS:',error);loginMessage.classList.remove('text-slate-600');loginMessage.classList.add('text-red-600');loginMessage.textContent='Connexion impossible : '+(error.message||'erreur inconnue')+'. Vérifiez l’adresse e-mail et le mot de passe. Si le mot de passe est inconnu, utilisez « Mot de passe oublié ? ».';}finally{button.disabled=false;button.textContent='Se connecter';}});
 $('#resetPassword').addEventListener('click',async(e)=>{
  e.preventDefault();
@@ -43,8 +46,10 @@ async function logout(){await db.auth.signOut();appView.classList.add('hidden-vi
 $('#logoutBtn').onclick=logout;$('#settingsLogout').onclick=logout;
 let activeAdminUserId=null;let adminSessionLoading=false;
 db.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY'&&session){loginView.classList.add('hidden-view');appView.classList.add('hidden-view');recoveryView.classList.remove('hidden-view');return}
- if(event==='SIGNED_OUT'){activeAdminUserId=null;adminSessionLoading=false;appView.classList.add('hidden-view');loginView.classList.remove('hidden-view');return}
+ if(event==='INITIAL_SESSION'&&!session){hidePageLoadingCover();return}
+
+ if(event==='PASSWORD_RECOVERY'&&session){loginView.classList.add('hidden-view');appView.classList.add('hidden-view');recoveryView.classList.remove('hidden-view');hidePageLoadingCover();return}
+ if(event==='SIGNED_OUT'){activeAdminUserId=null;adminSessionLoading=false;appView.classList.add('hidden-view');loginView.classList.remove('hidden-view');hidePageLoadingCover();return}
  if(!session)return;
  const userId=session.user.id;
  if(activeAdminUserId===userId||adminSessionLoading)return;
@@ -52,7 +57,7 @@ db.auth.onAuthStateChange((event,session)=>{
  // Les requêtes Supabase sont lancées hors du callback auth pour éviter un blocage au rechargement.
  queueMicrotask(async()=>{
   try{await showApp(session);activeAdminUserId=userId}
-  catch(e){loginMessage.textContent=e.message}
+  catch(e){loginMessage.textContent=e.message;hidePageLoadingCover()}
   finally{adminSessionLoading=false}
  });
 });
