@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const heroScopes=['partout dans le monde','en Guinée','en Afrique'];
+const heroScopes=['en Guinée','en Afrique','partout dans le monde'];
 function startHeroScopeAnimation(element){
  if(!element||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  let index=0;
@@ -37,7 +37,7 @@ async function loadHomepageContent(){
   lineOne.append(prefix);
   const scope=heroHeading.querySelector('#heroScope')||document.createElement('span');
   scope.id='heroScope';scope.className='hero-scope-word';scope.setAttribute('aria-live','polite');
-  scope.textContent='partout dans le monde';
+  scope.textContent=heroScopes[0];
   lineTwo.append(document.createTextNode('service '),scope,document.createTextNode('.'));
   heroHeading.replaceChildren(lineOne,lineTwo);
   startHeroScopeAnimation(scope);
