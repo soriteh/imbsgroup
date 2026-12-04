@@ -27,13 +27,19 @@ async function loadHomepageContent(){
  setText('.hero-content .section-kicker',c.hero_kicker);
  const heroHeading=document.querySelector('.hero-content h1');
  if(heroHeading){
-  const rawTitle=(c.hero_title||'Votre partenaire multi-services').trim().replace(/[.\\s]+$/,'');
+  const rawTitle=(c.hero_title||'Votre partenaire multi-service').trim().replace(/[.\\s]+$/,'');
   const base=rawTitle.replace(/\\s+(?:en Guinée|en Afrique|partout dans le monde)$/i,'');
+  const words=base.split(/\\s+/);
+  const firstLine=words.length>2?words.slice(0,2).join(' '):'Votre partenaire';
+  const secondLine=words.length>2?words.slice(2).join(' '):'multi-service';
+  const lineOne=document.createElement('span');lineOne.className='block';lineOne.textContent=firstLine;
+  const lineTwo=document.createElement('span');lineTwo.className='block';
+  const baseText=document.createElement('span');baseText.className='text-amber-300';baseText.textContent=secondLine;
   const scope=heroHeading.querySelector('#heroScope')||document.createElement('span');
   scope.id='heroScope';scope.className='hero-scope-word';scope.setAttribute('aria-live','polite');
   scope.textContent='en Guinée';
-  heroHeading.textContent=base+' ';
-  heroHeading.append(scope,document.createTextNode('.'));
+  lineTwo.append(baseText,document.createTextNode(' '),scope,document.createTextNode('.'));
+  heroHeading.replaceChildren(lineOne,lineTwo);
   startHeroScopeAnimation(scope);
  }
  setText('.hero-content > p.mt-7',c.hero_description);
