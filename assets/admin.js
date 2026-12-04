@@ -240,6 +240,9 @@ $('#projectForm')?.addEventListener('submit',async e=>{
 });
 
 const contentFields=['hero_kicker','hero_title','hero_description','hero_primary','hero_secondary','domains_kicker','domains_title','domains_description','about_kicker','about_title','about_paragraph1','about_paragraph2','about_commitment','projects_kicker','projects_title','projects_description','cta_kicker','cta_title','contact_kicker','contact_title','contact_description','address','phones','emails','footer_slogan'];
+const defaultDomains=[{title:'Immobilier',description:'Vente et location de biens, construction de logements et gestion immobilière.'},{title:'Construction',description:'Construction de bâtiments, rénovation, réhabilitation et aménagement de sites.'},{title:'Prestations de services',description:'Externalisation, mise à disposition de personnel et appui technique.'},{title:'Nettoyage',description:'Nettoyage après travaux, entretien régulier et mise à disposition d’agents.'},{title:'Sécurité & Gardiennage',description:'Surveillance de bâtiments, sécurisation de chantiers et agents qualifiés.'},{title:'Logistique',description:'Approvisionnement, stockage, gestion de stock et appui logistique.'},{title:'Transport',description:'Transport de personnel et de marchandises, location de véhicules.'},{title:'Fourniture de matériels',description:'Matériaux de construction, équipements de bureau et fournitures diverses.'}];
+function renderDomainsEditor(domains=defaultDomains){const root=$('#domainsEditor');if(!root)return;root.innerHTML=defaultDomains.map((d,i)=>{const value=domains[i]||d;return '<div class="rounded-xl border border-slate-200 p-4 bg-slate-50"><div class="text-xs font-extrabold uppercase tracking-wider text-imbs-blue mb-3">Domaine '+(i+1)+'</div><label class="block text-sm font-semibold">Intitulé<input class="field mt-1" data-domain-title="'+i+'" maxlength="90" value="'+esc(value.title)+'"></label><label class="block text-sm font-semibold mt-3">Description<textarea class="field mt-1" data-domain-description="'+i+'" rows="3" maxlength="350">'+esc(value.description)+'</textarea></label></div>'}).join('')}
+function readDomainsEditor(){return defaultDomains.map((d,i)=>({title:$('#domainsEditor [data-domain-title="'+i+'"]')?.value.trim()||d.title,description:$('#domainsEditor [data-domain-description="'+i+'"]')?.value.trim()||d.description}))}
 const contentDefaults={
  hero_kicker:'IMBS GROUP SARL · CONAKRY, GUINÉE',hero_title:'Votre partenaire multi-services en Guinée.',hero_description:'De l’immobilier à la logistique, nous bâtissons l’avenir avec des solutions fiables, adaptées à vos besoins.',hero_primary:'Découvrir nos domaines',hero_secondary:'Parlons de votre projet',
  domains_kicker:'Nos expertises',domains_title:'Des compétences multiples, un même engagement.',domains_description:'IMBS Group mobilise ses savoir-faire et ses ressources pour accompagner les particuliers, les entreprises et les organisations.',
@@ -256,11 +259,12 @@ async function loadContent(){
  if(error){$('#contentSaveState').textContent='Erreur de chargement';toast(error.message);return}
  const values={...contentDefaults,...(data?.content_value||{})};
  contentFields.forEach(k=>{if(form.elements[k])form.elements[k].value=values[k]??''});
+ renderDomainsEditor(Array.isArray(values.domains)?values.domains:defaultDomains);
  $('#contentSaveState').textContent=data?'Contenu chargé':'Valeurs par défaut — pas encore enregistrées';
 }
 $('#contentForm').addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
- const payload={};contentFields.forEach(k=>{payload[k]=String(form.elements[k]?.value??'').trim()});
+ const payload={};contentFields.forEach(k=>{payload[k]=String(form.elements[k]?.value??'').trim()});payload.domains=readDomainsEditor();
  button.disabled=true;button.textContent='Enregistrement…';$('#contentSaveState').textContent='Enregistrement…';
  const {error}=await db.from('site_content').upsert({content_key:'homepage',content_value:payload,updated_at:new Date().toISOString()},{onConflict:'content_key'});
  button.disabled=false;button.textContent='Enregistrer les modifications';
