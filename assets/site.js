@@ -19,7 +19,7 @@ async function loadHomepageContent(){
  const c=data.content_value;
  const setText=(selector,value)=>{const el=document.querySelector(selector);if(el&&typeof value==='string'&&value.trim())el.textContent=value};
  setText('.hero-content .section-kicker',c.hero_kicker);
- setText('.hero-content h1',c.hero_title);
+ setText('.hero-content h1',(c.hero_title||'Votre partenaire multi-services').replace(/[.\\s]+$/,'')+' '+(c.hero_scope||'en Guinée')+'.');
  setText('.hero-content > p.mt-7',c.hero_description);
  setText('.hero-content a[href="#domaines"]',c.hero_primary);
  setText('.hero-content a[href="#contact"]',c.hero_secondary);
