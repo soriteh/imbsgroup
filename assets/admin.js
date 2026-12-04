@@ -263,12 +263,27 @@ async function loadContent(){
  const matchedScope=scopes.find(scope=>savedTitle.toLowerCase().endsWith(' '+scope+'.')||savedTitle.toLowerCase().endsWith(' '+scope));
  if(matchedScope){const suffix=' '+matchedScope;values.hero_title=savedTitle.slice(0,savedTitle.toLowerCase().lastIndexOf(suffix)).replace(/[.\\s]+$/,'').trim();values.hero_scope=matchedScope}
  contentFields.forEach(k=>{if(form.elements[k])form.elements[k].value=values[k]??''});
+ ['hero','about'].forEach(key=>{const url=values[key+'_image_url']||'';const field=form.elements[key+'_image_url'];if(field)field.value=url;const preview=$('#'+key+'ImagePreview');if(preview){preview.src=url|| (key==='hero'?'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=75':'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=75');preview.hidden=false}});
  renderDomainsEditor(Array.isArray(values.domains)?values.domains:defaultDomains);
  $('#contentSaveState').textContent=data?'Contenu chargé':'Valeurs par défaut — pas encore enregistrées';
 }
 $('#contentForm').addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
- const payload={};contentFields.forEach(k=>{payload[k]=String(form.elements[k]?.value??'').trim()});payload.hero_title=(payload.hero_title||'Votre partenaire multi-services').replace(/[.\\s]+$/,'');payload.hero_scope=payload.hero_scope||'en Guinée';payload.domains=readDomainsEditor();
+ const payload={};contentFields.forEach(k=>{payload[k]=String(form.elements[k]?.value??'').trim()});
+ for(const key of ['hero','about']){
+  const file=form.elements[key+'_image']?.files?.[0];
+  let url=String(form.elements[key+'_image_url']?.value||'').trim();
+  if(file){
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){toast('Photo '+key+': JPG, PNG ou WebP de 5 Mo maximum.');button.disabled=false;button.textContent='Enregistrer les modifications';return}
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   const storagePath='site-content/'+key+'-'+Date.now()+'.'+ext;
+   const {error:uploadError}=await db.storage.from(ASSET_BUCKET).upload(storagePath,file,{upsert:true,contentType:file.type});
+   if(uploadError){toast('Erreur de téléversement : '+uploadError.message);button.disabled=false;button.textContent='Enregistrer les modifications';return}
+   url=db.storage.from(ASSET_BUCKET).getPublicUrl(storagePath).data.publicUrl;
+  }
+  payload[key+'_image_url']=url;
+ }
+ payload.hero_title=(payload.hero_title||'Votre partenaire multi-services').replace(/[.\\s]+$/,'');payload.hero_scope=payload.hero_scope||'en Guinée';payload.domains=readDomainsEditor();
  button.disabled=true;button.textContent='Enregistrement…';$('#contentSaveState').textContent='Enregistrement…';
  const {error}=await db.from('site_content').upsert({content_key:'homepage',content_value:payload,updated_at:new Date().toISOString()},{onConflict:'content_key'});
  button.disabled=false;button.textContent='Enregistrer les modifications';
