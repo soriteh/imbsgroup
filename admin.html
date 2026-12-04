@@ -189,6 +189,15 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
 @media(max-width:1023px){#adminSidebar{width:280px!important}main.lg\:ml-72{margin-left:0!important}main>div.max-w-7xl{padding:22px 18px!important}main>header{height:68px!important;min-height:68px!important;padding:10px 18px!important}}
 @media(max-width:640px){#pageTitle{font-size:18px!important}main>div.max-w-7xl{padding:16px 12px!important}[id^="view-"] .bg-white,[id^="view-"] article.bg-white{border-radius:11px!important}#view-overview .grid>article{padding:15px!important;min-height:105px}#view-overview [id^="kpi"]{font-size:24px!important}#loginView>div,#recoveryView>div{padding:25px!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#adminSidebar .navitem,[id^="view-"] *{transition:none!important}}
+
+/* Survol distinctif du bouton de déconnexion */
+#adminSidebar #logoutBtn{position:relative;overflow:hidden;transition:background .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease!important}
+#adminSidebar #logoutBtn:hover{background:linear-gradient(105deg,#a83232,#d04444)!important;color:#fff!important;border-color:#e16a6a!important;box-shadow:0 7px 18px rgba(180,45,45,.25)!important;transform:translateY(-2px)!important}
+#adminSidebar #logoutBtn:hover i{color:#fff!important;transform:translateX(2px)}
+#adminSidebar #logoutBtn i{transition:transform .22s ease,color .22s ease}
+#adminSidebar #logoutBtn:active{transform:translateY(0) scale(.98)!important;box-shadow:0 2px 7px rgba(180,45,45,.2)!important}
+#adminSidebar #logoutBtn:focus-visible{outline:3px solid rgba(214,168,79,.75)!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#adminSidebar #logoutBtn,#adminSidebar #logoutBtn i{transition:none!important}}
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="pageLoadingCover" role="status" aria-live="polite" aria-label="Chargement de l’administration IMBS GROUP"><div class="loading-panel"><div class="loading-eyebrow"><span></span> ESPACE ADMINISTRATEUR</div><div class="loading-brand"><span class="loading-orbit loading-orbit-one"></span><span class="loading-orbit loading-orbit-two"></span><div class="loading-logo-plate"><img src="assets/imbs-logo.svg" alt="IMBS GROUP"></div></div><p class="loading-title">IMBS <strong>GROUP</strong></p><small class="loading-subtitle">Votre espace de gestion se prépare</small><div class="loading-progress"><span></span></div><small class="loading-caption">Chargement sécurisé en cours</small></div></div>
