@@ -67,7 +67,56 @@ db.auth.onAuthStateChange((event,session)=>{
 function navigate(view){const target=$('#view-'+view);if(!target)return;document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden-view'));target.classList.remove('hidden-view');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#pageTitle').textContent=({overview:"Vue d'ensemble",quotes:'Demandes de devis',projects:'Réalisations',content:'Contenus du site',settings:'Paramètres',users:'Utilisateurs',profile:'Mon profil',articles:'Actualités',categories:'Catégories',logs:'Journal d’activité'})[view]||view;if(location.hash!=='#'+view)history.replaceState(null,'','#'+view)}
 document.addEventListener('click',e=>{const b=e.target.closest('.navitem');if(b&&b.dataset.view)navigate(b.dataset.view)});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function loadQuotes(){const {data,error}=await db.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(200);if(error){$('#quotesTable').textContent=error.message;return []}const rows=data||[];$('#quotesTable').innerHTML=rows.length?'<table class="w-full text-left text-sm"><thead><tr class="border-b text-slate-500"><th class="p-3">Date</th><th class="p-3">Client</th><th class="p-3">Service</th><th class="p-3">Message</th><th class="p-3">Statut</th></tr></thead><tbody>'+rows.map(q=>'<tr class="border-b align-top"><td class="p-3 whitespace-nowrap">'+new Date(q.created_at).toLocaleString('fr-FR')+'</td><td class="p-3"><b>'+esc(q.full_name)+'</b><br>'+esc(q.email)+'<br>'+esc(q.phone)+'</td><td class="p-3">'+esc(q.service)+'</td><td class="p-3 min-w-48">'+esc(q.message)+'</td><td class="p-3"><select class="field min-w-32 quote-status" data-id="'+q.id+'">'+[['new','Nouvelle'],['in_review','En étude'],['quoted','Devis envoyé'],['won','Gagnée'],['closed','Clôturée']].map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table>':'<p class="text-slate-500 p-4">Aucune demande reçue.</p>';document.querySelectorAll('.quote-status').forEach(s=>s.onchange=async()=>{const {error}=await db.from('quote_requests').update({status:s.value,updated_at:new Date().toISOString()}).eq('id',s.dataset.id);toast(error?error.message:'Statut mis à jour');if(!error)refreshOverview()});return rows}
+let quoteRows=[];
+const quoteStatusLabels={new:'Nouvelle',in_review:'En étude',quoted:'Devis envoyé',won:'Gagnée',closed:'Clôturée'};
+function renderQuotes(){
+ const search=($('#quoteSearch')?.value||'').trim().toLocaleLowerCase('fr');
+ const status=$('#quoteStatusFilter')?.value||'all';
+ const rows=quoteRows.filter(q=>{
+  const hay=[q.full_name,q.email,q.phone,q.service,q.message].join(' ').toLocaleLowerCase('fr');
+  return (!search||hay.includes(search))&&(status==='all'||q.status===status);
+ });
+ const counts={total:quoteRows.length,new:0,progress:0,won:0,closed:0};
+ quoteRows.forEach(q=>{if(q.status==='new')counts.new++;else if(['in_review','quoted'].includes(q.status))counts.progress++;else if(q.status==='won')counts.won++;else if(q.status==='closed')counts.closed++});
+ const set=(id,v)=>{const el=$('#'+id);if(el)el.textContent=v};
+ set('quoteCountTotal',counts.total);set('quoteCountNew',counts.new);set('quoteCountProgress',counts.progress);set('quoteCountWon',counts.won);set('quoteCountClosed',counts.closed);
+ set('quoteResultsCount',rows.length+' résultat(s) affiché(s) sur '+quoteRows.length+' demande(s) chargée(s)');
+ const box=$('#quotesTable');if(!box)return;
+ box.innerHTML=rows.length?'<table class="w-full text-left"><thead><tr><th>Client & coordonnées</th><th>Service demandé</th><th>Message</th><th>Réception</th><th>Statut</th><th>Fiche</th></tr></thead><tbody>'+rows.map(q=>'<tr><td><span class="quote-client-name">'+esc(q.full_name||'Client non renseigné')+'</span><span class="quote-client-contact">'+esc(q.email||'—')+'<br>'+esc(q.phone||'—')+'</span></td><td><span class="quote-service-tag">'+esc(q.service||'Non précisé')+'</span></td><td><span class="quote-message-preview" title="'+esc(q.message||'')+'">'+esc(q.message||'Aucun message')+'</span></td><td class="whitespace-nowrap">'+(q.created_at?new Date(q.created_at).toLocaleString('fr-FR'):'—')+'</td><td><select class="field quote-status" data-id="'+esc(q.id)+'">'+Object.entries(quoteStatusLabels).map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join('')+'</select></td><td><button class="quote-detail-btn" type="button" data-quote-detail="'+esc(q.id)+'">Voir la fiche</button></td></tr>').join('')+'</tbody></table>':'<div class="quote-empty">Aucune demande ne correspond à votre recherche.</div>';
+}
+async function loadQuotes(){
+ const box=$('#quotesTable');if(box)box.innerHTML='<p class="text-slate-400 p-5 text-sm">Chargement des demandes…</p>';
+ const {data,error}=await db.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(200);
+ if(error){if(box)box.textContent=error.message;toast('Chargement des demandes impossible');return []}
+ quoteRows=data||[];renderQuotes();return quoteRows;
+}
+$('#quoteSearch')?.addEventListener('input',renderQuotes);
+$('#quoteStatusFilter')?.addEventListener('change',renderQuotes);
+$('#quotesTable')?.addEventListener('change',async e=>{
+ const s=e.target.closest('.quote-status');if(!s)return;
+ const previous=quoteRows.find(q=>String(q.id)===s.dataset.id)?.status;
+ s.disabled=true;
+ const {error}=await db.from('quote_requests').update({status:s.value,updated_at:new Date().toISOString()}).eq('id',s.dataset.id);
+ if(error){toast(error.message);s.value=previous||'new';s.disabled=false;return}
+ const q=quoteRows.find(x=>String(x.id)===s.dataset.id);if(q)q.status=s.value;
+ toast('Statut mis à jour');renderQuotes();refreshOverview();
+});
+$('#quotesTable')?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-quote-detail]');if(!b)return;
+ const q=quoteRows.find(x=>String(x.id)===b.dataset.quoteDetail);if(!q)return;
+ const item=(label,value)=>'<div class="quote-detail-item"><small>'+label+'</small><strong>'+esc(value||'—')+'</strong></div>';
+ $('#quoteDetailContent').innerHTML='<div class="quote-detail-grid">'+item('Nom du client',q.full_name)+item('Adresse e-mail',q.email)+item('Téléphone',q.phone)+item('Service demandé',q.service)+item('Date de réception',q.created_at?new Date(q.created_at).toLocaleString('fr-FR'):'—')+item('Statut actuel',quoteStatusLabels[q.status]||q.status)+'</div><div class="quote-detail-message"><small>Message du client</small><p>'+esc(q.message||'Aucun message fourni.')+'</p></div>';
+ $('#quoteDetailModal').classList.remove('hidden-view');
+});
+document.querySelectorAll('[data-close-quote]').forEach(b=>b.addEventListener('click',()=>$('#quoteDetailModal')?.classList.add('hidden-view')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#quoteDetailModal')?.classList.add('hidden-view')});
+$('#quoteExport')?.addEventListener('click',()=>{
+ const rows=quoteRows.filter(q=>{const s=($('#quoteSearch')?.value||'').trim().toLocaleLowerCase('fr'),st=$('#quoteStatusFilter')?.value||'all';return (!s||[q.full_name,q.email,q.phone,q.service,q.message].join(' ').toLocaleLowerCase('fr').includes(s))&&(st==='all'||q.status===st)});
+ const fields=['Date','Client','E-mail','Téléphone','Service','Message','Statut'];
+ const csv=[fields,...rows.map(q=>[q.created_at?new Date(q.created_at).toLocaleString('fr-FR'):'',q.full_name,q.email,q.phone,q.service,q.message,quoteStatusLabels[q.status]||q.status])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='imbs-demandes-de-devis.csv';a.click();URL.revokeObjectURL(url);
+});
+
 async function refreshOverview(){
  const set=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
  const since=new Date();since.setDate(since.getDate()-6);since.setHours(0,0,0,0);
@@ -411,16 +460,6 @@ const lazyAdminViews=new Set();
 function loadAdminViewOnce(view){if(lazyAdminViews.has(view))return;const loaders={quotes:loadQuotes,projects:loadProjects,content:loadContent};const loader=loaders[view];if(!loader)return;lazyAdminViews.add(view);Promise.resolve(loader()).catch(error=>{lazyAdminViews.delete(view);console.error('Chargement du module '+view+':',error)})}
 const oldNavigate=navigate;
 navigate=function(view){if(view==='users'&&currentAdminRole!=='super_admin'){toast('Accès réservé au super administrateur.');return}oldNavigate(view);loadAdminViewOnce(view);if(view==='settings')loadSiteSettings();if(view==='users')loadManagedUsers()};
-const originalLoadQuotes=loadQuotes;
-loadQuotes=async function(){
- const rows=await originalLoadQuotes();
- const table=$('#quotesTable');
- if(table&&!table.querySelector('.quote-notes-head')){
-  const head=table.querySelector('thead tr');if(head){const th=document.createElement('th');th.className='p-3 quote-notes-head';th.textContent='Notes internes';head.appendChild(th)}
-  table.querySelectorAll('tbody tr').forEach((tr,i)=>{const q=rows[i];if(!q)return;const td=document.createElement('td');td.className='p-3';td.innerHTML='<button class="btn btn-light text-xs quote-note" data-id="'+q.id+'">Ajouter une note</button>';tr.appendChild(td)});
- }
- return rows;
-};
 $('#quotesTable')?.addEventListener('click',async e=>{
  const b=e.target.closest('.quote-note');if(!b)return;
  const note=prompt('Note interne concernant cette demande :');if(!note||!note.trim())return;
