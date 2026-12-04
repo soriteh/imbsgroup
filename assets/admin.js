@@ -85,7 +85,7 @@ async function refreshOverview(){
  ]);
  const errors=[total,newOnes,progress,won,closed,projects,articles,week,recent].filter(x=>x.error);
  if(errors.length)console.error('Dashboard IMBS — erreurs de chargement:',errors.map(x=>x.error));
- set('kpiTotal',total.count??'—');set('kpiNew',newOnes.count??'—');set('kpiProgress',progress.count??'—');set('kpiWon',won.count??'—');set('kpiProjects',projects.count??'—');set('kpiArticles',articles.count??'—');
+ set('kpiTotal',total.count??'—');set('kpiNew',newOnes.count??'—');set('kpiProgress',progress.count??'—');set('kpiWon',won.count??'—');set('kpiProjects',projects.count??'—');set('kpiArticles',articles.count??'—');set('kpiClosed',closed.count??'—');set('kpiWeek',week.data?.length??'—');
  const statuses=[
   {key:'new',label:'Nouvelles',count:newOnes.count||0,color:'#d6a84f'},
   {key:'in_review',label:'En étude',count:0,color:'#3985b8'},
