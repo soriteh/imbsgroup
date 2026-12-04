@@ -7,7 +7,7 @@ const ADMIN_REDIRECT_URL='https://soriteh.github.io/imbsgroup/admin.html';
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden-view');setTimeout(()=>t.classList.add('hidden-view'),3500)}
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 async function requireAdmin(session){const {data,error}=await db.from('imbs_admins').select('role,active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.active){await db.auth.signOut();throw new Error('Ce compte ne dispose pas des droits administrateur.')}return data}
-async function showApp(session){await requireAdmin(session);loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;lucide.createIcons();await refreshAll()}
+async function showApp(session){const admin=await requireAdmin(session);loginView.classList.add('hidden-view');appView.classList.remove('hidden-view');$('#adminEmail').textContent=session.user.email;$('#settingsEmail').textContent=session.user.email;const roleLabels={owner:'Propriétaire',admin:'Administrateur'};$('#settingsRole').textContent=roleLabels[admin.role]||admin.role||'Administrateur';lucide.createIcons();await refreshAll()}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,email=String(form.elements.email.value||'').trim().toLowerCase(),password=form.elements.password.value,button=form.querySelector('button[type="submit"]');loginMessage.classList.remove('text-red-600');loginMessage.classList.add('text-slate-600');if(!email||!password){loginMessage.textContent='Renseignez votre adresse e-mail et votre mot de passe.';return}button.disabled=true;button.textContent='Connexion…';loginMessage.textContent='Vérification des identifiants…';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('Aucune session n’a été créée. Réessayez.');loginMessage.textContent='Identifiants acceptés. Ouverture de votre espace…';}catch(error){console.error('Erreur de connexion IMBS:',error);loginMessage.classList.remove('text-slate-600');loginMessage.classList.add('text-red-600');loginMessage.textContent='Connexion impossible : '+(error.message||'erreur inconnue')+'. Vérifiez l’adresse e-mail et le mot de passe. Si le mot de passe est inconnu, utilisez « Mot de passe oublié ? ».';}finally{button.disabled=false;button.textContent='Se connecter';}});
 $('#resetPassword').addEventListener('click',async(e)=>{
  e.preventDefault();
@@ -218,24 +218,54 @@ async function loadLogs(){
  box.innerHTML=(data||[]).map(x=>'<div class="border-b py-3 text-sm"><div class="flex justify-between gap-3"><b>'+esc(x.action)+'</b><span class="text-xs text-slate-400">'+new Date(x.created_at).toLocaleString('fr-FR')+'</span></div><p class="text-slate-500">'+esc(x.entity_type||'')+' '+esc(x.entity_id||'')+'</p><pre class="text-xs whitespace-pre-wrap text-slate-500 mt-1">'+esc(JSON.stringify(x.details||{}))+'</pre></div>').join('')||'<p class="text-slate-500">Aucune activité enregistrée.</p>';
 }
 
-/* Paramètres éditables et notes internes des devis */
-const settingsPanel='<div id="siteSettingsPanel" class="bg-white rounded-xl border p-5 mt-6"><h3 class="font-bold text-lg mb-2">Paramètres du site</h3><p class="text-sm text-slate-500 mb-4">Gérez les paramètres publics stockés dans Supabase. Les clés privées ne sont pas affichées.</p><form id="siteSettingForm" class="grid md:grid-cols-2 gap-3"><input class="field" name="setting_key" required placeholder="Clé, ex. contact.phone"><textarea class="field font-mono text-sm" name="setting_value" rows="3" required placeholder="Valeur JSON, ex. \"+224 600 00 00 00\""></textarea><button class="btn btn-primary md:col-span-2">Enregistrer le paramètre</button></form><div id="siteSettingsList" class="mt-5 space-y-2">Chargement…</div></div>';
-if(!$('#siteSettingsPanel'))$('#view-settings').insertAdjacentHTML('beforeend',settingsPanel);
+/* Paramètres du site : édition JSON, recherche et sécurité du compte */
 async function loadSiteSettings(){
  const box=$('#siteSettingsList');if(!box)return;
+ box.innerHTML='<p class="text-sm text-slate-400">Chargement des paramètres…</p>';
  const {data,error}=await db.from('site_settings').select('setting_key,setting_value,updated_at').not('setting_key','like','private.%').order('setting_key');
- if(error){box.textContent=error.message;return}
- box.innerHTML=(data||[]).map(s=>'<div class="border rounded p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div class="min-w-0"><b class="text-sm">'+esc(s.setting_key)+'</b><pre class="text-xs text-slate-500 whitespace-pre-wrap break-all">'+esc(JSON.stringify(s.setting_value))+'</pre></div><button class="btn btn-light edit-setting" data-key="'+esc(s.setting_key)+'" data-value="'+esc(JSON.stringify(s.setting_value))+'">Modifier</button></div>').join('')||'<p class="text-sm text-slate-500">Aucun paramètre défini.</p>';
+ if(error){box.innerHTML='<p class="text-sm text-red-600">Impossible de charger les paramètres : '+esc(error.message)+'</p>';return}
+ const rows=data||[];box.dataset.rows=JSON.stringify(rows);
+ renderSiteSettings(rows);
+}
+function renderSiteSettings(rows){
+ const box=$('#siteSettingsList');if(!box)return;
+ const query=String($('#siteSettingsSearch')?.value||'').trim().toLowerCase();
+ const filtered=rows.filter(s=>String(s.setting_key).toLowerCase().includes(query));
+ box.innerHTML=filtered.map(s=>{
+  const raw=JSON.stringify(s.setting_value);
+  return '<article class="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 transition-colors"><div class="min-w-0 flex-1"><b class="text-sm text-slate-800">'+esc(s.setting_key)+'</b><pre class="text-xs text-slate-500 whitespace-pre-wrap break-all mt-1">'+esc(JSON.stringify(s.setting_value,null,2))+'</pre><p class="text-[11px] text-slate-400 mt-2">Mis à jour : '+(s.updated_at?new Date(s.updated_at).toLocaleString('fr-FR'):'Date non disponible')+'</p></div><button type="button" class="btn btn-light edit-setting shrink-0" data-key="'+esc(s.setting_key)+'" data-value="'+esc(raw)+'">Modifier</button></article>';
+ }).join('')||'<p class="text-sm text-slate-500 py-3">'+(rows.length?'Aucun résultat pour cette recherche.':'Aucun paramètre public enregistré.')+'</p>';
 }
 $('#siteSettingForm')?.addEventListener('submit',async e=>{
- e.preventDefault();const fd=new FormData(e.currentTarget);let value;try{value=JSON.parse(fd.get('setting_value'))}catch{toast('La valeur doit être un JSON valide.');return}
- const key=String(fd.get('setting_key')).trim();if(key.startsWith('private.')){toast('Les clés privées ne peuvent pas être modifiées ici.');return}
+ e.preventDefault();const form=e.currentTarget,fd=new FormData(form),key=String(fd.get('setting_key')||'').trim();let value;
+ try{value=JSON.parse(fd.get('setting_value'))}catch{toast('La valeur doit être un JSON valide.');return}
+ if(!key||key.startsWith('private.')){toast('Cette clé ne peut pas être enregistrée.');return}
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Enregistrement…';
  const {error}=await db.from('site_settings').upsert({setting_key:key,setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
- toast(error?error.message:'Paramètre enregistré');if(!error){e.currentTarget.reset();loadSiteSettings()}
+ button.disabled=false;button.textContent='Enregistrer le paramètre';
+ if(error){toast('Erreur : '+error.message);return}
+ form.reset();toast('Paramètre enregistré.');await loadSiteSettings();
 });
 $('#siteSettingsList')?.addEventListener('click',e=>{
  const b=e.target.closest('.edit-setting');if(!b)return;
- const form=$('#siteSettingForm');form.elements.setting_key.value=b.dataset.key;form.elements.setting_value.value=JSON.stringify(JSON.parse(b.dataset.value),null,2);form.scrollIntoView({behavior:'smooth'});
+ const form=$('#siteSettingForm');form.elements.setting_key.value=b.dataset.key;
+ try{form.elements.setting_value.value=JSON.stringify(JSON.parse(b.dataset.value),null,2)}catch{form.elements.setting_value.value=b.dataset.value}
+ form.scrollIntoView({behavior:'smooth',block:'center'});form.elements.setting_value.focus();
+});
+$('#siteSettingsSearch')?.addEventListener('input',()=>{
+ try{renderSiteSettings(JSON.parse($('#siteSettingsList').dataset.rows||'[]'))}catch{}
+});
+$('#cancelSiteSetting')?.addEventListener('click',()=>$('#siteSettingForm')?.reset());
+$('#reloadSiteSettings')?.addEventListener('click',loadSiteSettings);
+$('#settingsPasswordForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,msg=$('#settingsPasswordMessage');
+ const password=form.elements.password.value,confirmation=form.elements.confirmPassword.value;
+ if(password.length<12){msg.textContent='Le mot de passe doit contenir au moins 12 caractères.';return}
+ if(password!==confirmation){msg.textContent='Les deux mots de passe ne correspondent pas.';return}
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Mise à jour…';msg.textContent='Vérification et mise à jour du mot de passe…';
+ try{const {error}=await db.auth.updateUser({password});if(error)throw error;form.reset();msg.textContent='Mot de passe mis à jour avec succès.';toast('Mot de passe modifié.')}
+ catch(error){msg.textContent='Échec de la mise à jour : '+(error.message||'erreur inconnue')}
+ finally{button.disabled=false;button.textContent='Mettre à jour le mot de passe'}
 });
 const oldNavigate=navigate;
 navigate=function(view){oldNavigate(view);if(view==='settings')loadSiteSettings()};
