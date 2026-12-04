@@ -37,6 +37,9 @@ async function loadHomepageContent(){
  const {data,error}=await supabase.from('site_content').select('content_value').eq('content_key','homepage').maybeSingle();
  if(error||!data?.content_value)return;
  const c=data.content_value;
+ if(c.hero_image_url){const hero=document.querySelector('#accueil');if(hero)hero.style.backgroundImage='linear-gradient(90deg,rgba(5,25,45,.91),rgba(5,25,45,.72) 48%,rgba(5,25,45,.28)),url("'+String(c.hero_image_url).replace(/["\\\\]/g,'')+'")'}
+ if(c.about_image_url){const about=document.querySelector('#apropos img');if(about)about.src=c.about_image_url}
+
  const setText=(selector,value)=>{const el=document.querySelector(selector);if(el&&typeof value==='string'&&value.trim())el.textContent=value};
  setText('.hero-content .section-kicker',c.hero_kicker);
  const heroHeading=document.querySelector('.hero-content h1');
