@@ -4,7 +4,8 @@ const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s);
 const loginView=$('#loginView'),recoveryView=$('#recoveryView'),appView=$('#appView'),loginMessage=$('#loginMessage');
 const pageLoadingCover=$('#pageLoadingCover');
-function hidePageLoadingCover(){pageLoadingCover?.classList.add('is-hidden')}
+let pageLoadingCoverDismissed=false;
+function hidePageLoadingCover(){if(pageLoadingCoverDismissed)return;pageLoadingCoverDismissed=true;pageLoadingCover?.classList.add('is-hidden')}
 
 const ADMIN_REDIRECT_URL='https://soriteh.github.io/imbsgroup/admin.html';
 
@@ -54,10 +55,12 @@ db.auth.onAuthStateChange((event,session)=>{
  const userId=session.user.id;
  if(activeAdminUserId===userId||adminSessionLoading)return;
  adminSessionLoading=true;
- // Les requêtes Supabase sont lancées hors du callback auth pour éviter un blocage au rechargement.
+ activeAdminUserId=userId;
+ // Verrouiller immédiatement l'initialisation évite qu'un second événement auth
+ // ne relance l'ouverture de l'espace et ne réaffiche l'écran de chargement.
  queueMicrotask(async()=>{
-  try{await showApp(session);activeAdminUserId=userId}
-  catch(e){loginMessage.textContent=e.message;hidePageLoadingCover()}
+  try{await showApp(session)}
+  catch(e){if(activeAdminUserId===userId)activeAdminUserId=null;loginMessage.textContent=e.message;hidePageLoadingCover()}
   finally{adminSessionLoading=false}
  });
 });
