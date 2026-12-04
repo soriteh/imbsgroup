@@ -128,6 +128,67 @@ main>div.max-w-7xl{max-width:1500px!important;padding:clamp(16px,2.4vw,34px)!imp
 #openSidebar{border-radius:10px!important;background:#f7f9fb}
 @media(max-width:1023px){#adminSidebar{box-shadow:16px 0 45px #0003}main>div.max-w-7xl{padding:17px!important}}
 @media(max-width:640px){main>header{min-height:70px!important}main>header .btn{padding:8px 10px!important}#view-overview .grid{gap:11px!important}#view-overview .grid>article{padding:14px!important}}
+
+/* IMBS GROUP — refonte visuelle de l'espace de gestion */
+:root{--imbs-ink:#102a43;--imbs-blue:#17618f;--imbs-blue-2:#2479ad;--imbs-gold:#d6a84f;--imbs-bg:#f4f7fb;--imbs-border:#e5ebf2;--imbs-muted:#718096}
+html{scroll-behavior:smooth}
+body.bg-slate-100{background:var(--imbs-bg)!important;color:var(--imbs-ink);-webkit-font-smoothing:antialiased}
+#adminSidebar{width:268px!important;background:#0b2239!important;box-shadow:5px 0 28px rgba(12,35,58,.12)!important}
+#adminSidebar>div:first-child{height:82px!important;padding:0 22px!important;background:#fff!important;border-bottom:1px solid #e8edf2!important}
+#adminSidebar>div:first-child img{width:48px!important;height:44px!important;padding:3px!important;background:#fff!important;border-radius:8px!important}
+#adminSidebar>div:first-child p:first-child{color:#102a43!important;font-size:14px;letter-spacing:.01em}
+#adminSidebar>div:first-child p:last-child{color:#7b8b9b!important;font-size:9px!important}
+#adminSidebar nav{padding:10px 13px 20px!important}
+#adminSidebar nav>div{padding-top:21px!important;padding-bottom:8px!important}
+#adminSidebar nav>div p{font-size:9px!important;color:#8198ad!important;letter-spacing:.2em!important}
+#adminSidebar .navitem{min-height:43px!important;padding:10px 13px!important;border-radius:9px!important;color:#bdcbd8!important;font-size:12px!important;font-weight:550!important;letter-spacing:.005em}
+#adminSidebar .navitem i{width:17px!important;height:17px!important;color:#8da6ba!important}
+#adminSidebar .navitem:hover{background:#ffffff10!important;color:#fff!important;transform:translateX(2px)!important}
+#adminSidebar .navitem.active{background:linear-gradient(90deg,rgba(36,121,173,.30),rgba(36,121,173,.10))!important;color:#fff!important;box-shadow:inset 3px 0 0 var(--imbs-gold)!important}
+#adminSidebar .navitem.active i{color:#f0c66f!important}
+#adminSidebar>div:last-child{margin:12px!important;border:1px solid #ffffff18!important;border-radius:12px!important;background:#ffffff0a!important}
+main.lg\:ml-72{margin-left:268px!important;background:var(--imbs-bg)!important}
+main>header{height:76px!important;min-height:76px!important;padding:12px clamp(20px,3vw,42px)!important;background:rgba(255,255,255,.94)!important;border-bottom:1px solid var(--imbs-border)!important;box-shadow:0 2px 12px rgba(16,42,67,.035)!important;backdrop-filter:blur(14px)}
+#pageTitle{font-size:21px!important;font-weight:800!important;color:var(--imbs-ink)!important;letter-spacing:-.045em!important}
+main>header p{font-size:11px!important;color:#8795a5!important}
+main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!important}
+[id^="view-"]{color:#243b53}
+[id^="view-"] h2{color:var(--imbs-ink);letter-spacing:-.025em}
+[id^="view-"] h3{letter-spacing:-.015em}
+[id^="view-"] .bg-white,[id^="view-"] article.bg-white{border:1px solid var(--imbs-border)!important;border-radius:13px!important;background:#fff!important;box-shadow:0 2px 7px rgba(16,42,67,.025)!important}
+[id^="view-"] .bg-white:hover,[id^="view-"] article.bg-white:hover{border-color:#d6e1eb!important;box-shadow:0 8px 24px rgba(16,42,67,.055)!important}
+#view-overview .grid>article{padding:20px!important;min-height:118px;border-radius:13px!important}
+#view-overview .grid>article p{color:#718096}
+#view-overview [id^="kpi"]{font-size:29px!important;font-weight:800!important;color:#102a43!important;letter-spacing:-.055em!important}
+[id^="view-"] .field{min-height:44px!important;padding:11px 13px!important;border:1px solid #dce5ed!important;border-radius:8px!important;background:#fff!important;color:#243b53!important;font-size:13px!important;box-shadow:none!important}
+[id^="view-"] textarea.field{min-height:88px;line-height:1.55}
+[id^="view-"] .field::placeholder{color:#a0adba}
+[id^="view-"] .field:focus{border-color:#4385b2!important;box-shadow:0 0 0 3px rgba(36,121,173,.12)!important;outline:0!important}
+[id^="view-"] form label{font-size:12px!important;font-weight:650!important;color:#40566c}
+[id^="view-"] .btn{min-height:40px!important;padding:9px 15px!important;border-radius:8px!important;font-size:12px!important;font-weight:700!important;letter-spacing:.005em;box-shadow:none!important}
+[id^="view-"] .btn-primary{background:linear-gradient(135deg,#103b5c,#17618f)!important;color:#fff!important;border:1px solid #103b5c!important}
+[id^="view-"] .btn-primary:hover{background:linear-gradient(135deg,#17618f,#2479ad)!important;box-shadow:0 5px 13px rgba(23,97,143,.18)!important}
+[id^="view-"] .btn-light{background:#f6f8fb!important;color:#40566c!important;border:1px solid #e3eaf0!important}
+[id^="view-"] .btn-light:hover{background:#edf3f8!important;border-color:#d5e0e9!important}
+[id^="view-"] .status{padding:5px 10px!important;border:1px solid #e3eaf0!important;border-radius:7px!important;background:#f7f9fb!important;color:#52677c!important;font-size:10px!important;font-weight:700}
+[id^="view-"] table{border-collapse:separate!important;border-spacing:0!important;width:100%;min-width:620px}
+[id^="view-"] table thead th{padding:13px 15px!important;background:#f6f8fb!important;color:#718096!important;font-size:9px!important;font-weight:800!important;letter-spacing:.12em!important;border-bottom:1px solid var(--imbs-border)!important}
+[id^="view-"] table tbody td{padding:14px 15px!important;color:#40566c;font-size:12px!important;border-bottom:1px solid #edf1f5!important}
+[id^="view-"] table tbody tr:last-child td{border-bottom:0!important}
+[id^="view-"] table tbody tr:hover td{background:#f8fbfd!important}
+[id^="view-"] [class*="rounded-xl"]{scroll-margin-top:90px}
+#loginView>div,#recoveryView>div{border:1px solid #e7edf3!important;border-radius:18px!important;box-shadow:0 24px 70px rgba(9,39,70,.12)!important;padding:36px!important}
+#loginView,#recoveryView{background:radial-gradient(ellipse at 15% 10%,rgba(36,121,173,.10),transparent 38%),radial-gradient(ellipse at 90% 90%,rgba(214,168,79,.10),transparent 35%),#f4f7fb!important}
+#loginView h2{letter-spacing:-.04em}
+#loginView .field,#recoveryView .field{border-radius:9px!important}
+#loginView .btn-primary,#recoveryView .btn-primary{min-height:46px;border-radius:9px!important;background:linear-gradient(135deg,#092746,#17618f)!important}
+#toast{border:1px solid #ffffff20;border-radius:10px!important;box-shadow:0 12px 36px rgba(9,39,70,.2)!important;font-size:13px!important}
+#openSidebar{border:1px solid #e4ebf1!important;background:#fff!important;color:#29445e!important}
+#adminSidebar::-webkit-scrollbar,[id^="view-"] ::-webkit-scrollbar{width:6px;height:6px}
+#adminSidebar::-webkit-scrollbar-thumb,[id^="view-"] ::-webkit-scrollbar-thumb{background:#b9c7d4;border-radius:20px}
+@media(max-width:1023px){#adminSidebar{width:280px!important}main.lg\:ml-72{margin-left:0!important}main>div.max-w-7xl{padding:22px 18px!important}main>header{height:68px!important;min-height:68px!important;padding:10px 18px!important}}
+@media(max-width:640px){#pageTitle{font-size:18px!important}main>div.max-w-7xl{padding:16px 12px!important}[id^="view-"] .bg-white,[id^="view-"] article.bg-white{border-radius:11px!important}#view-overview .grid>article{padding:15px!important;min-height:105px}#view-overview [id^="kpi"]{font-size:24px!important}#loginView>div,#recoveryView>div{padding:25px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#adminSidebar .navitem,[id^="view-"] *{transition:none!important}}
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="pageLoadingCover" role="status" aria-live="polite" aria-label="Chargement de l’administration IMBS GROUP"><div class="loading-panel"><div class="loading-eyebrow"><span></span> ESPACE ADMINISTRATEUR</div><div class="loading-brand"><span class="loading-orbit loading-orbit-one"></span><span class="loading-orbit loading-orbit-two"></span><div class="loading-logo-plate"><img src="assets/imbs-logo.svg" alt="IMBS GROUP"></div></div><p class="loading-title">IMBS <strong>GROUP</strong></p><small class="loading-subtitle">Votre espace de gestion se prépare</small><div class="loading-progress"><span></span></div><small class="loading-caption">Chargement sécurisé en cours</small></div></div>
