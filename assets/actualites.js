@@ -20,6 +20,7 @@ async function loadNews(){
  if(error){status.textContent='Impossible de charger les actualités. Veuillez réessayer.';if(offset===0)root.innerHTML='<p class="text-slate-500">Les actualités ne sont pas disponibles pour le moment.</p>';button.textContent='Réessayer';button.disabled=false;loading=false;return}
  total=count??total;
  if(!data?.length&&offset===0){root.innerHTML='<p class="text-slate-500">Aucune actualité publiée pour le moment.</p>';counter.textContent='0 publication';button.classList.add('hidden');loading=false;return}
+ if(offset===0)root.innerHTML='';
  root.insertAdjacentHTML('beforeend',data.map(renderArticle).join(''));
  offset+=data.length;counter.textContent=total+' publication'+(total>1?'s':'');
  const hasMore=offset<total;button.classList.toggle('hidden',!hasMore);button.classList.toggle('inline-flex',hasMore);button.disabled=false;button.innerHTML='Afficher plus <i data-lucide="chevron-down" class="w-4 h-4"></i>';if(!hasMore)status.textContent='Toutes les publications ont été affichées.';
