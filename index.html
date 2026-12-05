@@ -72,4 +72,4 @@ backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}))
 const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){navLinks.forEach(link=>link.classList.toggle('is-active',link.getAttribute('href')==='#'+entry.target.id))}}),{rootMargin:'-35% 0px -55% 0px',threshold:0});
 sections.forEach(section=>sectionObserver.observe(section));updateScrollUI();
 
-</script><script type="module" src="assets/site.js?v=20261204-content-images"></script></body></html>
+</script><script type="module" src="assets/site.js?v=20261205-hero-white"></script></body></html>
