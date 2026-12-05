@@ -685,7 +685,7 @@ async function sendAiMessage(prompt){
   const {data:{session}}=await db.auth.getSession();
   if(!session?.access_token)throw new Error('Session expirée. Reconnectez-vous.');
   const {data,error}=await db.functions.invoke('imbs-ai-assistant',{body:{messages:aiConversation.slice(-12)},headers:{Authorization:'Bearer '+session.access_token}});
-  if(error){let detail='';try{const response=error.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();detail=payload?.error||payload?.message||''}}catch{}throw new Error(detail||data?.error||error.message||'Le service IA est indisponible.');}
+  if(error){let detail='';try{const response=error.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();detail=payload?.error||payload?.message||'';const d=payload?.diagnostic;if(d&&typeof d==='object')detail+='\\nDiagnostic OpenAI : HTTP '+(d.http_status||'?')+' | code '+(d.code||'?')+' | type '+(d.type||'?')+(d.request_id?' | request_id '+d.request_id:'')}}catch{}throw new Error(detail||data?.error||error.message||'Le service IA est indisponible.');}
   if(data?.error)throw new Error(data.error);
   aiConversation.push({role:'assistant',content:String(data.reply||'Je n’ai pas pu produire de réponse.')});
   if($('#aiServiceState'))$('#aiServiceState').textContent='Service connecté';
