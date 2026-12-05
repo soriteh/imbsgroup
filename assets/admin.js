@@ -669,12 +669,15 @@ navigate=function(view){priorNavigate(view);setSidebarOpen(false)};
 /* IMBS AI Assistant — échanges via Edge Function sécurisée */
 let aiConversation=[];
 function renderAiConversation(){
- const box=$('#aiChatMessages');if(!box)return;
- box.innerHTML=aiConversation.map(m=>'<div class="flex '+(m.role==='user'?'justify-end':'justify-start')+'"><div class="max-w-[92%] rounded-xl border p-3 text-sm whitespace-pre-wrap '+(m.role==='user'?'bg-slate-100 text-slate-800':'bg-white text-slate-700')+'">'+esc(m.content)+'</div></div>').join('');
+ const modalOpen=$('#aiConversationModal')&&!$('#aiConversationModal').hidden;
+ const box=modalOpen?$('#aiModalMessages'):$('#aiChatMessages');if(!box)return;
+ const welcome=modalOpen?'<div class="ai-modal-welcome"><b>Bonjour !</b><p>Je peux vous aider à rédiger une actualité, préparer une réponse client, analyser une demande ou synthétiser des informations de gestion.</p><p class="text-xs text-slate-500 mt-2">Je ne modifie ni ne publie aucune donnée sans validation explicite.</p></div>':'';
+ box.innerHTML=welcome+aiConversation.map(m=>'<div class="'+(modalOpen?'ai-modal-msg '+m.role:'flex '+(m.role==='user'?'justify-end':'justify-start'))+'"><div class="'+(modalOpen?'':'max-w-[92%] rounded-xl border p-3 text-sm whitespace-pre-wrap '+(m.role==='user'?'bg-slate-100 text-slate-800':'bg-white text-slate-700'))+'">'+esc(m.content)+'</div></div>').join('');
  box.scrollTop=box.scrollHeight;
 }
 async function sendAiMessage(prompt){
- const input=$('#aiChatInput'),button=$('#aiSendButton'),status=$('#aiChatStatus');
+ const modalOpen=$('#aiConversationModal')&&!$('#aiConversationModal').hidden;
+ const input=modalOpen?$('#aiModalInput'):$('#aiChatInput'),button=modalOpen?$('#aiModalSend'):$('#aiSendButton'),status=modalOpen?$('#aiModalStatus'):$('#aiChatStatus');
  const message=String(prompt||'').trim();if(!message||button?.disabled)return;
  aiConversation.push({role:'user',content:message});renderAiConversation();if(input)input.value='';
  if(button){button.disabled=true;button.textContent='Réponse…'}if(status)status.textContent='IMBS AI prépare une réponse…';
@@ -694,5 +697,15 @@ async function sendAiMessage(prompt){
  }finally{renderAiConversation();if(button){button.disabled=false;button.innerHTML='<i data-lucide="send" class="w-4 h-4 inline mr-1"></i>Envoyer';if(window.lucide)lucide.createIcons()}}
 }
 $('#aiChatForm')?.addEventListener('submit',e=>{e.preventDefault();sendAiMessage($('#aiChatInput')?.value)});
+$('#aiModalForm')?.addEventListener('submit',e=>{e.preventDefault();sendAiMessage($('#aiModalInput')?.value)});
+const aiModal=$('#aiConversationModal');
+function closeAiModal(){if(aiModal)aiModal.hidden=true;document.body.classList.remove('overflow-hidden')}
+function openAiModal(){if(aiModal){aiModal.hidden=false;document.body.classList.add('overflow-hidden');renderAiConversation();setTimeout(()=>$('#aiModalInput')?.focus(),50);if(window.lucide)lucide.createIcons()}}
+$('#aiFloatingButton')?.addEventListener('click',openAiModal);
+$('#aiModalClose')?.addEventListener('click',closeAiModal);
+aiModal?.querySelectorAll('[data-ai-close]').forEach(el=>el.addEventListener('click',closeAiModal));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aiModal&&!aiModal.hidden)closeAiModal()});
+$('#aiModalClear')?.addEventListener('click',()=>{aiConversation=[];renderAiConversation();$('#aiModalStatus').textContent='Nouvelle conversation.'});
+aiModal?.querySelectorAll('.ai-modal-prompt').forEach(b=>b.addEventListener('click',()=>sendAiMessage(b.dataset.prompt)));
 document.querySelectorAll('.ai-prompt').forEach(b=>b.addEventListener('click',()=>sendAiMessage(b.dataset.prompt)));
 $('#clearAiChat')?.addEventListener('click',()=>{aiConversation=[];renderAiConversation();$('#aiChatStatus').textContent='Nouvelle conversation.'});
