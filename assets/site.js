@@ -50,10 +50,10 @@ async function loadHomepageContent(){
   const lineOne=document.createElement('span');lineOne.className='block';
   const lineTwo=document.createElement('span');lineTwo.className='block whitespace-nowrap text-[clamp(1.1rem,3.2vw,2.75rem)]';
   lineOne.textContent=phrase+' ';
-  const prefix=document.createElement('span');prefix.className='text-amber-300';prefix.textContent='multi-';
+  const prefix=document.createElement('span');prefix.className='text-white';prefix.textContent='multi-';
   lineOne.append(prefix);
   const scope=heroHeading.querySelector('#heroScope')||document.createElement('span');
-  scope.id='heroScope';scope.className='hero-scope-word';scope.setAttribute('aria-live','polite');
+  scope.id='heroScope';scope.className='hero-scope-word text-amber-300';scope.setAttribute('aria-live','polite');
   scope.textContent=heroScopes[0];
   lineTwo.append(document.createTextNode('service '),scope,document.createTextNode('.'));
   heroHeading.replaceChildren(lineOne,lineTwo);
