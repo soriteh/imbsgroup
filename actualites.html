@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#092746">
+<meta name="description" content="Toutes les actualités, annonces et publications d’IMBS Group SARL en Guinée.">
+<title>Toutes les actualités | IMBS Group SARL</title>
+<link rel="icon" type="image/svg+xml" href="assets/imbs-logo.svg">
+<script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={theme:{extend:{colors:{imbs:{navy:'#092746',blue:'#124b78',pale:'#eef3f7',gold:'#d6a84f'}}}}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--navy:#092746;--blue:#124b78;--gold:#d6a84f}*{scroll-behavior:smooth}body{font-family:'DM Sans',sans-serif;color:#172b3e}h1,h2,h3,.brand{font-family:'Manrope',sans-serif}
+.article-card{position:relative;isolation:isolate;transition:transform .45s,box-shadow .45s,border-color .35s}.article-card:hover{transform:translateY(-7px);box-shadow:0 24px 48px rgba(9,39,70,.13);border-color:rgba(214,168,79,.7)}.article-media{position:relative;overflow:hidden;background:#e8eef3}.article-media img{transition:transform .7s}.article-card:hover .article-media img{transform:scale(1.06)}.article-title{position:relative;display:inline;background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 2px no-repeat;transition:background-size .35s}.article-card:hover .article-title{background-size:100% 2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}.article-card:hover{transform:none}.article-card:hover .article-media img{transform:none}}
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200">
+ <div class="max-w-7xl mx-auto px-5 lg:px-8 h-20 flex items-center justify-between gap-4">
+  <a href="./#accueil" class="flex items-center gap-3" aria-label="IMBS Group, accueil"><img src="assets/imbs-logo.svg" alt="Logo IMBS Group" class="w-[76px] h-[54px] object-contain"><span class="leading-tight"><span class="brand block text-[17px] font-extrabold tracking-[.12em] text-imbs-navy">IMBS GROUP</span><span class="block text-[10px] font-bold tracking-[.28em] text-slate-500">SARL · GUINÉE</span></span></a>
+  <a href="./#actualites" class="inline-flex items-center gap-2 text-sm font-bold text-imbs-blue hover:text-imbs-navy"><i data-lucide="arrow-left" class="w-4 h-4"></i><span class="hidden sm:inline">Retour à l’accueil</span><span class="sm:hidden">Accueil</span></a>
+ </div>
+</header>
+<main>
+ <section class="bg-imbs-navy text-white py-16 sm:py-20">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8">
+   <p class="text-xs font-extrabold uppercase tracking-[.2em] text-amber-300">La vie du groupe</p>
+   <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold leading-tight">Toutes les actualités</h1>
+   <p class="mt-5 max-w-2xl text-slate-200 leading-relaxed">Les dernières nouvelles, annonces et publications d’IMBS Group SARL.</p>
+  </div>
+ </section>
+ <section class="py-14 sm:py-20">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8">
+   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+    <div><p class="text-xs font-bold uppercase tracking-[.16em] text-imbs-blue">Nos publications</p><h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-imbs-navy">Actualités et informations</h2></div>
+    <p id="newsCounter" class="text-sm text-slate-500" aria-live="polite">Chargement des publications…</p>
+   </div>
+   <div id="allNews" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"><p class="text-slate-500">Chargement des actualités…</p></div>
+   <div class="mt-12 text-center"><button id="loadMoreNews" type="button" class="hidden items-center gap-3 bg-imbs-navy hover:bg-imbs-blue text-white px-7 py-4 font-bold transition disabled:opacity-50 disabled:cursor-wait">Afficher plus <i data-lucide="chevron-down" class="w-4 h-4"></i></button><p id="newsStatus" class="mt-4 text-sm text-slate-500" role="status"></p></div>
+  </div>
+ </section>
+</main>
+<footer class="bg-[#061c32] text-slate-300"><div class="max-w-7xl mx-auto px-5 lg:px-8 py-9 flex flex-col sm:flex-row items-center justify-between gap-4"><a href="./#accueil" class="text-white font-extrabold tracking-[.12em]">IMBS GROUP SARL</a><p class="text-xs text-slate-400">© <span id="year"></span> IMBS Group SARL. Tous droits réservés.</p><a href="./#contact" class="text-sm hover:text-white">Nous contacter</a></div></footer>
+<script>lucide.createIcons();document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script type="module" src="assets/actualites.js?v=20261205-1"></script>
+</body></html>
