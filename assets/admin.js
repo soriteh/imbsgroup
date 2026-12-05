@@ -694,7 +694,7 @@ async function sendAiMessage(prompt){
   aiConversation.push({role:'assistant',content:'Le service IA n’est pas encore opérationnel : '+error.message});
   if($('#aiServiceState'))$('#aiServiceState').textContent='Configuration requise';
   if(status)status.textContent='Vérifiez la configuration du service auprès du super administrateur.';
- }finally{renderAiConversation();if(button){button.disabled=false;button.innerHTML='<i data-lucide="send" class="w-4 h-4 inline mr-1"></i>Envoyer';if(window.lucide)lucide.createIcons()}}
+ }finally{renderAiConversation();if(button){button.disabled=false;button.innerHTML=modalOpen?'<i data-lucide="send"></i>':'<i data-lucide="send" class="w-4 h-4 inline mr-1"></i>Envoyer';if(window.lucide)lucide.createIcons()}}
 }
 $('#aiChatForm')?.addEventListener('submit',e=>{e.preventDefault();sendAiMessage($('#aiChatInput')?.value)});
 $('#aiModalForm')?.addEventListener('submit',e=>{e.preventDefault();sendAiMessage($('#aiModalInput')?.value)});
