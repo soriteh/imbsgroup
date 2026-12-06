@@ -560,6 +560,21 @@ $('#inviteUserForm')?.addEventListener('submit',async e=>{
  catch(error){msg.textContent='Échec : '+error.message;toast('Invitation impossible.')}
  finally{button.disabled=false;button.textContent='Envoyer l’invitation'}
 });
+/* Modales de confirmation premium — gestion des comptes */
+function showAdminConfirm({title='Confirmation',message='',detail='',confirmText='Confirmer',danger=false,requireText=''}){
+ return new Promise(resolve=>{
+  const overlay=document.createElement('div');overlay.className='imbs-confirm-overlay';overlay.innerHTML='<section class="imbs-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="imbsConfirmTitle"><div class="imbs-confirm-icon '+(danger?'is-danger':'is-info')+'"><i data-lucide="'+(danger?'alert-triangle':'shield-check')+'"></i></div><h2 id="imbsConfirmTitle">'+esc(title)+'</h2><p class="imbs-confirm-message">'+esc(message)+'</p>'+(detail?'<div class="imbs-confirm-detail">'+esc(detail)+'</div>':'')+(requireText?'<label class="imbs-confirm-label">Saisissez <b>'+esc(requireText)+'</b> pour confirmer</label><input class="imbs-confirm-input" type="text" autocomplete="off" placeholder="'+esc(requireText)+'">':'')+'<div class="imbs-confirm-actions"><button type="button" class="imbs-confirm-cancel">Annuler</button><button type="button" class="imbs-confirm-accept '+(danger?'is-danger':'')+'">'+esc(confirmText)+'</button></div></section>';
+  document.body.appendChild(overlay);if(window.lucide)lucide.createIcons();
+  const input=overlay.querySelector('.imbs-confirm-input'),accept=overlay.querySelector('.imbs-confirm-accept');
+  const close=value=>{document.removeEventListener('keydown',onKey);overlay.remove();resolve(value)};
+  const onKey=event=>{if(event.key==='Escape')close(false);if(event.key==='Enter'&&(!input||document.activeElement===input)&&(!requireText||input.value.trim()===requireText))close(true)};
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close(false)});
+  overlay.querySelector('.imbs-confirm-cancel').addEventListener('click',()=>close(false));
+  accept.addEventListener('click',()=>{if(requireText&&input.value.trim()!==requireText){input.classList.add('is-invalid');input.focus();return}close(true)});
+  input?.addEventListener('input',()=>input.classList.remove('is-invalid'));
+  document.addEventListener('keydown',onKey);setTimeout(()=>input?input.focus():accept.focus(),40);
+ });
+}
 $('#usersList')?.addEventListener('click',async e=>{
  const button=e.target.closest('.user-reset-password,.user-toggle-active,.user-delete');if(!button)return;
  const user=managedUsers.find(x=>x.id===button.dataset.id);if(!user)return;
