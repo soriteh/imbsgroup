@@ -432,6 +432,32 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
 @keyframes searchDropIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:767px){.admin-weather{padding:0 8px}.admin-weather .weather-info small{display:none}}
 @media(prefers-reduced-motion:reduce){.admin-search-results{animation:none}}
+
+/* Fenêtres de confirmation IMBS — style premium */
+.imbs-confirm-overlay{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:20px;background:rgba(5,18,38,.62);backdrop-filter:blur(8px);animation:imbsOverlayIn .18s ease-out}
+.imbs-confirm-modal{width:min(100%,460px);padding:30px;border:1px solid rgba(255,255,255,.7);border-radius:22px;background:linear-gradient(155deg,#fff 0%,#f6f9fc 100%);box-shadow:0 28px 90px rgba(3,16,36,.34);text-align:center;animation:imbsModalIn .24s cubic-bezier(.2,.8,.2,1)}
+.imbs-confirm-icon{width:58px;height:58px;margin:0 auto 17px;border-radius:18px;display:grid;place-items:center;background:#e8f2fc;color:#14558b}
+.imbs-confirm-icon svg{width:27px;height:27px}
+.imbs-confirm-icon.is-danger{background:#fff0ed;color:#c24132}
+.imbs-confirm-modal h2{margin:0;color:#102a43;font-size:21px;line-height:1.25;font-weight:850;letter-spacing:-.025em}
+.imbs-confirm-message{margin:12px 0 0;color:#334e68;font-size:14px;line-height:1.6;font-weight:650;overflow-wrap:anywhere}
+.imbs-confirm-detail{margin-top:12px;padding:12px 14px;border:1px solid #e4ebf2;border-radius:12px;background:#f7fafc;color:#627d98;font-size:12px;line-height:1.55}
+.imbs-confirm-actions{display:flex;justify-content:center;gap:10px;margin-top:24px}
+.imbs-confirm-actions button{min-height:43px;padding:0 18px;border-radius:11px;font-size:13px;font-weight:750;transition:transform .15s,box-shadow .15s,background .15s}
+.imbs-confirm-cancel{border:1px solid #d7e0e8;background:#fff;color:#486581}
+.imbs-confirm-cancel:hover{background:#edf2f7}
+.imbs-confirm-accept{background:#075b99;color:#fff;box-shadow:0 5px 14px rgba(7,91,153,.2)}
+.imbs-confirm-accept:hover{background:#064a7c;transform:translateY(-1px)}
+.imbs-confirm-accept.is-danger{background:#c83e32;box-shadow:0 5px 14px rgba(200,62,50,.2)}
+.imbs-confirm-accept.is-danger:hover{background:#a92f26}
+.imbs-confirm-label{display:block;margin:17px 0 7px;color:#52677d;font-size:12px}
+.imbs-confirm-input{width:100%;height:43px;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#102a43;text-align:center;font-weight:750;letter-spacing:.08em;outline:none}
+.imbs-confirm-input:focus{border-color:#0b69a8;box-shadow:0 0 0 3px rgba(11,105,168,.12)}
+.imbs-confirm-input.is-invalid{border-color:#dc4b40;box-shadow:0 0 0 3px rgba(220,75,64,.12)}
+@keyframes imbsOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes imbsModalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.imbs-confirm-modal{padding:24px 18px;border-radius:18px}.imbs-confirm-actions{flex-direction:column-reverse}.imbs-confirm-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.imbs-confirm-overlay,.imbs-confirm-modal{animation:none}}
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="pageLoadingCover" role="status" aria-live="polite" aria-label="Chargement de l’administration IMBS GROUP"><div class="loading-panel"><div class="loading-eyebrow"><span></span> ESPACE ADMINISTRATEUR</div><div class="loading-brand"><span class="loading-orbit loading-orbit-one"></span><span class="loading-orbit loading-orbit-two"></span><div class="loading-logo-plate"><img src="assets/imbs-logo.svg" alt="IMBS GROUP"></div></div><p class="loading-title">IMBS <strong>GROUP</strong></p><small class="loading-subtitle">Votre espace de gestion se prépare</small><div class="loading-progress"><span></span></div><small class="loading-caption">Chargement sécurisé en cours</small></div></div>
@@ -630,4 +656,4 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
  </section>
 </div>
 <div id="toast" class="toast hidden-view"></div>
-<script type="module" src="assets/admin.js?v=20261206-weather-fix-1"></script></body></html>
+<script type="module" src="assets/admin.js?v=20261206-alert-modal-1"></script></body></html>
