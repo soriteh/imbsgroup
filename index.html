@@ -58,6 +58,26 @@ html{scroll-padding-top:96px}
 <script>
 lucide.createIcons();
 document.getElementById('year').textContent=new Date().getFullYear();
+/* Rotation du texte du hero : indépendante des modules externes et compatible mobile. */
+window.startHeroScopeAnimation=window.startHeroScopeAnimation||function(element){
+ if(!element||element.dataset.scopeRotationStarted==='true')return;
+ element.dataset.scopeRotationStarted='true';
+ const scopes=['en Guinée','en Afrique','partout dans le monde'];
+ let index=Math.max(0,scopes.indexOf(element.textContent.trim()));
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ window.setInterval(()=>{
+  if(!element.isConnected)return;
+  if(reduced){index=(index+1)%scopes.length;element.textContent=scopes[index];return;}
+  element.classList.add('is-changing');
+  window.setTimeout(()=>{
+   if(!element.isConnected)return;
+   index=(index+1)%scopes.length;
+   element.textContent=scopes[index];
+   element.classList.remove('is-changing');
+  },360);
+ },3000);
+};
+window.startHeroScopeAnimation(document.getElementById('heroScope'));
 const menuBtn=document.getElementById('menuBtn'),mobileMenu=document.getElementById('mobileMenu');
 menuBtn.addEventListener('click',()=>{const open=mobileMenu.classList.toggle('hidden')===false;mobileMenu.classList.toggle('flex',open);menuBtn.setAttribute('aria-expanded',String(open));menuBtn.innerHTML=open?'<i data-lucide="x" class="w-6 h-6"></i>':'<i data-lucide="menu" class="w-6 h-6"></i>';lucide.createIcons()});
 mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobileMenu.classList.add('hidden');mobileMenu.classList.remove('flex');menuBtn.setAttribute('aria-expanded','false');menuBtn.innerHTML='<i data-lucide="menu" class="w-6 h-6"></i>';lucide.createIcons()}));
