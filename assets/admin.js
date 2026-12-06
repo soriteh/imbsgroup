@@ -739,4 +739,4 @@ async function updateAdminWeather(){
   temp.textContent=Math.round(current.temperature_2m)+'°C';desc.textContent=weather[0];symbol.textContent=weather[1];
  }catch(error){desc.textContent='Indisponible';symbol.textContent='—';console.warn('Météo IMBS:',error)}
 }
-updateAdminWeather();setInterval(updateAdminWeather,60*60*1000);
+updateAdminWeather();setInterval(updateAdminWeather,5*60*1000);
