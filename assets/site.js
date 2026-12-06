@@ -2,11 +2,15 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const heroScopes=['en Guinée','en Afrique','partout dans le monde'];
+const startedHeroScopeAnimations=new WeakSet();
 function startHeroScopeAnimation(element){
- if(!element||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!element||startedHeroScopeAnimations.has(element)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ startedHeroScopeAnimations.add(element);
  let index=0;
  window.setInterval(()=>{element.classList.add('is-changing');window.setTimeout(()=>{index=(index+1)%heroScopes.length;element.textContent=heroScopes[index];element.classList.remove('is-changing')},360)},2800);
 }
+/* Démarre aussi l'animation du hero sans attendre le chargement des contenus Supabase. */
+startHeroScopeAnimation(document.getElementById('heroScope'));
 const form=document.getElementById('contactForm');
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 form?.addEventListener('submit',async e=>{
