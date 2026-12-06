@@ -32,7 +32,7 @@ async function showNews(){
   const date=article.published_at?new Date(article.published_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}):'';
   return '<article class="article-card reveal bg-white border border-slate-200 rounded-sm overflow-hidden shadow-sm" style="transition-delay:'+((index%3)*110)+'ms"><div class="article-media"><img src="'+clean(article.cover_image_url||'https://placehold.co/900x560?text=IMBS+GROUP')+'" alt="'+clean(article.title)+'" loading="lazy" class="w-full h-52 object-cover"></div><div class="article-content p-6">'+(date?'<p class="text-xs font-bold uppercase tracking-wider text-imbs-blue">'+clean(date)+'</p>':'')+'<h3 class="article-title text-xl font-extrabold text-imbs-navy mt-2">'+clean(article.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(summary)+'</p><a href="#contact" class="article-link mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-imbs-blue">En savoir plus <span aria-hidden="true">→</span></a></div></article>';
  }).join('');
- root.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+ root.querySelectorAll('.reveal').forEach((el,index)=>{if(typeof window.observeRevealElement==='function')window.observeRevealElement(el,index);else el.classList.add('visible')});
 }
 showNews();
 
