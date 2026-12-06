@@ -711,3 +711,32 @@ $('#aiModalClear')?.addEventListener('click',()=>{aiConversation=[];renderAiConv
 aiModal?.querySelectorAll('.ai-modal-prompt').forEach(b=>b.addEventListener('click',()=>sendAiMessage(b.dataset.prompt)));
 document.querySelectorAll('.ai-prompt').forEach(b=>b.addEventListener('click',()=>sendAiMessage(b.dataset.prompt)));
 $('#clearAiChat')?.addEventListener('click',()=>{aiConversation=[];renderAiConversation();$('#aiChatStatus').textContent='Nouvelle conversation.'});
+
+
+/* Recherche rapide des rubriques et météo actuelle de Conakry */
+const adminSearchInput=$('#adminGlobalSearch'),adminSearchResults=$('#adminSearchResults');
+function closeAdminSearch(){adminSearchResults?.classList.add('hidden-view');adminSearchInput?.setAttribute('aria-expanded','false')}
+function renderAdminSearch(){
+ if(!adminSearchInput||!adminSearchResults)return;
+ const query=adminSearchInput.value.trim().toLocaleLowerCase('fr');
+ if(!query){closeAdminSearch();return}
+ const items=[...document.querySelectorAll('.navitem[data-view]')].map(b=>({view:b.dataset.view,label:b.innerText.trim().replace(/\s+/g,' '),icon:b.querySelector('[data-lucide]')?.getAttribute('data-lucide')||'folder'})).filter(x=>x.label.toLocaleLowerCase('fr').includes(query));
+ adminSearchResults.innerHTML=items.length?items.map((x,i)=>'<button type="button" class="admin-search-result" role="option" data-search-view="'+x.view+'"><i data-lucide="'+x.icon+'"></i><span>'+x.label.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</span><span class="ml-auto text-[10px] text-slate-400">Ouvrir</span></button>').join(''):'<div class="admin-search-empty">Aucune rubrique ne correspond à « '+query.replace(/[&<>"]/g,'')+' ».</div>';
+ adminSearchResults.classList.remove('hidden-view');adminSearchInput.setAttribute('aria-expanded','true');lucide.createIcons();
+}
+adminSearchInput?.addEventListener('input',renderAdminSearch);
+adminSearchInput?.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAdminSearch();adminSearchInput.blur()}if(e.key==='Enter'){const first=adminSearchResults?.querySelector('[data-search-view]');if(first){navigate(first.dataset.searchView);closeAdminSearch();adminSearchInput.value=''}}if(e.key==='ArrowDown'){e.preventDefault();adminSearchResults?.querySelector('[data-search-view]')?.focus()}});
+adminSearchResults?.addEventListener('click',e=>{const b=e.target.closest('[data-search-view]');if(!b)return;navigate(b.dataset.searchView);closeAdminSearch();adminSearchInput.value=''});
+document.addEventListener('click',e=>{if(!e.target.closest('.admin-global-search'))closeAdminSearch()});
+const weatherLabels={0:['Ciel dégagé','☀️'],1:['Peu nuageux','🌤️'],2:['Partiellement nuageux','⛅'],3:['Couvert','☁️'],45:['Brouillard','🌫️'],48:['Brouillard givrant','🌫️'],51:['Bruine légère','🌦️'],53:['Bruine','🌦️'],55:['Bruine forte','🌧️'],61:['Pluie légère','🌦️'],63:['Pluie','🌧️'],65:['Forte pluie','🌧️'],71:['Neige légère','🌨️'],73:['Neige','🌨️'],75:['Forte neige','🌨️'],80:['Averses légères','🌦️'],81:['Averses','🌧️'],82:['Fortes averses','⛈️'],95:['Orage','⛈️'],96:['Orage et grêle','⛈️'],99:['Orage violent','⛈️']};
+async function updateAdminWeather(){
+ const temp=$('#weatherTemperature'),desc=$('#weatherDescription'),symbol=document.querySelector('#adminWeather .weather-symbol');
+ if(!temp||!desc||!symbol)return;
+ try{
+  const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=9.6412&longitude=-13.5784&current=temperature_2m,weather_code&timezone=Africa%2FConakry');
+  if(!response.ok)throw new Error('Météo indisponible');
+  const data=await response.json(),current=data.current,weather=weatherLabels[current.weather_code]||['Conditions variables','🌤️'];
+  temp.textContent=Math.round(current.temperature_2m)+'°C';desc.textContent=weather[0];symbol.textContent=weather[1];
+ }catch(error){desc.textContent='Indisponible';symbol.textContent='—';console.warn('Météo IMBS:',error)}
+}
+updateAdminWeather();setInterval(updateAdminWeather,15*60*1000);
