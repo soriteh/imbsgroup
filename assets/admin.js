@@ -564,15 +564,15 @@ $('#usersList')?.addEventListener('click',async e=>{
  const button=e.target.closest('.user-reset-password,.user-toggle-active,.user-delete');if(!button)return;
  const user=managedUsers.find(x=>x.id===button.dataset.id);if(!user)return;
  if(button.classList.contains('user-reset-password')){
-  if(!confirm('Envoyer un lien sécurisé de réinitialisation à '+user.email+' ?'))return;
+  if(!confirm('ALERTE — RÉINITIALISATION DU MOT DE PASSE\n\nUn lien sécurisé sera envoyé à '+user.email+'. L’utilisateur devra définir un nouveau mot de passe.\n\nVoulez-vous continuer ?'))return;
   button.disabled=true;try{await callUserManagement({action:'reset_password',user_id:user.id});toast('Lien de réinitialisation envoyé à '+user.email+'.')}catch(error){toast('Réinitialisation impossible : '+error.message)}finally{button.disabled=false}return;
  }
  if(button.classList.contains('user-toggle-active')){
-  const active=!user.active;if(!confirm('Voulez-vous '+(active?'activer':'désactiver')+' le compte de '+user.email+' ?'))return;
+  const active=!user.active;const warning=active?'L’utilisateur pourra de nouveau accéder à l’administration.':'L’utilisateur perdra immédiatement son accès à l’administration.';if(!confirm('ALERTE — '+(active?'ACTIVATION':'DÉSACTIVATION')+' DU COMPTE\n\nCompte : '+user.email+'\n\n'+warning+'\n\nConfirmez-vous cette opération ?'))return;
   button.disabled=true;try{await callUserManagement({action:'update',user_id:user.id,active});toast(active?'Compte activé.':'Compte désactivé.');await loadManagedUsers()}catch(error){toast('Opération refusée : '+error.message);await loadManagedUsers()}return;
  }
  if(button.classList.contains('user-delete')){
-  if(!confirm('SUPPRESSION DÉFINITIVE : supprimer le compte de '+user.email+' ? Cette action est irréversible.'))return;
+  if(!confirm('⚠️ ALERTE — SUPPRESSION DÉFINITIVE\n\nCompte : '+user.email+'\n\nCette opération supprimera définitivement le compte et son accès. Elle est irréversible.\n\nVoulez-vous continuer ?'))return;
   if(prompt('Saisissez SUPPRIMER pour confirmer :')!=='SUPPRIMER')return;
   button.disabled=true;try{await callUserManagement({action:'delete',user_id:user.id});toast('Compte supprimé.');await loadManagedUsers()}catch(error){toast('Suppression impossible : '+error.message);button.disabled=false}
  }
