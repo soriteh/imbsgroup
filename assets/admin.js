@@ -577,10 +577,14 @@ function openActivityDetail(log){
   }
  });
 }
-$('#logsList')?.addEventListener('click',e=>{
- const btn=e.target.closest('[data-log-detail]');if(!btn)return;
- const log=activityLogRows.find(row=>String(row.id)===btn.dataset.logDetail);if(log)openActivityDetail(log);
-});
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-log-detail]');
+ if(!btn)return;
+ e.preventDefault();
+ const log=activityLogRows.find(row=>String(row.id)===String(btn.dataset.logDetail));
+ if(!log){console.error('Journal IMBS : entrée introuvable',btn.dataset.logDetail);toast('Impossible de retrouver cette entrée. Actualisez le journal.');return;}
+ try{openActivityDetail(log)}catch(error){console.error('Ouverture des détails du journal impossible:',error);toast('Erreur lors de l’ouverture des détails. Consultez la console.');}
+},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#activityDetailModal'))closeActivityDetail()});
 
 async function loadLogs(){
