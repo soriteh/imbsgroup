@@ -6,7 +6,7 @@ const slug=new URLSearchParams(location.search).get('slug');
 const title=document.getElementById('articleTitle'),body=document.getElementById('articleBody'),status=document.getElementById('articleStatus'),image=document.getElementById('articleImage'),date=document.getElementById('articleDate');
 const safeUrl=value=>{try{const u=new URL(value,location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
 function meta(name,content,property=false){let el=document.head.querySelector((property?'meta[property="':'meta[name="')+name+'"]');if(!el){el=document.createElement('meta');el.setAttribute(property?'property':'name',name);document.head.append(el)}el.content=content}
-function textFromHtml(html){const el=document.createElement('div');el.innerHTML=html||'';return (el.textContent||'').replace(/\\s+/g,' ').trim()}
+function textFromHtml(html){const el=document.createElement('div');el.innerHTML=html||'';return (el.textContent||'').replace(/\s+/g,' ').trim()}
 async function init(){
  if(!slug){status.textContent='Aucun article n’a été spécifié.';title.textContent='Article introuvable';return}
  const {data,error}=await db.from('articles').select('title,slug,excerpt,body,cover_image_url,published_at').eq('slug',slug).eq('status','published').maybeSingle();
