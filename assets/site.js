@@ -6,11 +6,23 @@ const heroScopes=['en Guinée','en Afrique','partout dans le monde'];
 const form=document.getElementById('contactForm');
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 form?.addEventListener('submit',async e=>{
- e.preventDefault();const button=form.querySelector('button[type="submit"]');const original=button.innerHTML;button.disabled=true;button.textContent='Envoi en cours…';
- const d=new FormData(form);const payload={full_name:String(d.get('name')).trim(),phone:String(d.get('phone')).trim(),email:String(d.get('email')).trim()||null,service:String(d.get('service')).trim(),message:String(d.get('message')).trim()};
- const {error}=await supabase.from('quote_requests').insert(payload);
- if(error){button.disabled=false;button.innerHTML=original;alert("Votre demande n'a pas pu être enregistrée. Veuillez réessayer ou nous contacter par téléphone. ("+error.message+")");return}
- form.reset();button.disabled=false;button.innerHTML=original;alert('Votre demande a bien été transmise à IMBS GROUP. Notre équipe vous recontactera.');
+ e.preventDefault();
+ const button=form.querySelector('button[type="submit"]');
+ const original=button?.innerHTML||'Envoyer la demande';
+ if(button){button.disabled=true;button.textContent='Envoi en cours…'}
+ try{
+  const d=new FormData(form);
+  const payload={full_name:String(d.get('name')||'').trim(),phone:String(d.get('phone')||'').trim(),email:String(d.get('email')||'').trim()||null,service:String(d.get('service')||'').trim(),message:String(d.get('message')||'').trim()};
+  const {error}=await supabase.from('quote_requests').insert(payload);
+  if(error)throw error;
+  form.reset();
+  alert('Votre demande a bien été transmise à IMBS GROUP. Notre équipe vous recontactera.');
+ }catch(error){
+  console.error('Envoi du formulaire de contact IMBS impossible:',error);
+  alert("Votre demande n'a pas pu être enregistrée. Veuillez réessayer ou nous contacter par téléphone.");
+ }finally{
+  if(button){button.disabled=false;button.innerHTML=original}
+ }
 });
 async function showProjects(){const root=document.getElementById('publicProjects');if(!root)return;const {data,error}=await supabase.from('site_projects').select('title,category,description,image_url,location').eq('published',true).order('created_at',{ascending:false}).limit(9);if(error){root.innerHTML='<p class="text-slate-500">Les réalisations seront bientôt disponibles.</p>';return}if(!data?.length){root.innerHTML='<p class="text-slate-500">Nos réalisations seront publiées prochainement.</p>';return}root.innerHTML=data.map(p=>'<article class="border border-slate-200 rounded-sm overflow-hidden shadow-sm"><img src="'+clean(p.image_url||'https://placehold.co/800x500?text=IMBS+GROUP')+'" alt="'+clean(p.title)+'" loading="lazy" class="w-full h-56 object-cover"><div class="p-6"><p class="text-xs font-bold uppercase tracking-widest text-imbs-blue">'+clean(p.category||'Projet IMBS GROUP')+'</p><h3 class="text-xl font-extrabold text-imbs-navy mt-2">'+clean(p.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(p.description||'')+'</p>'+(p.location?'<p class="text-xs text-slate-500 mt-4">📍 '+clean(p.location)+'</p>':'')+'</div></article>').join('')}
 showProjects();
@@ -84,7 +96,7 @@ async function loadHomepageContent(){
  const contactGroups=document.querySelectorAll('#contact .reveal.space-y-7 > div');
  if(contactGroups[0]&&c.address){const p=contactGroups[0].querySelector('p');if(p)p.textContent=c.address}
  if(contactGroups[1]&&c.phones){const box=contactGroups[1].querySelector('div.mt-1');if(box)box.innerHTML=String(c.phones) .split(/\r?\n/).filter(Boolean).map(n=>'<p><a href="tel:'+n.replace(/[^+0-9]/g,'')+'">'+clean(n)+'</a></p>').join('')}
- if(contactGroups[2]&&c.emails){const box=contactGroups[2].querySelector('div.mt-1');if(box)box.innerHTML=String(c.emails).split(/\\r?\\n/).filter(Boolean).map(m=>'<p><a href="mailto:'+clean(m)+'">'+clean(m)+'</a></p>').join('')}
+ if(contactGroups[2]&&c.emails){const box=contactGroups[2].querySelector('div.mt-1');if(box)box.innerHTML=String(c.emails).split(/\r?\n/).filter(Boolean).map(m=>'<p><a href="mailto:'+clean(m)+'">'+clean(m)+'</a></p>').join('')}
  setText('footer .text-xs.text-slate-400.mt-1',c.footer_slogan);
 }
 loadHomepageContent();
