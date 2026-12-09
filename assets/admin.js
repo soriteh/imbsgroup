@@ -706,6 +706,9 @@ async function loadSiteSettings(){
  const {data,error}=await db.from('site_settings').select('setting_key,setting_value,updated_at').not('setting_key','like','private.%').order('setting_key');
  if(error){box.innerHTML='<p class="text-sm text-red-600">Impossible de charger les paramètres : '+esc(error.message)+'</p>';return}
  const rows=data||[];box.dataset.rows=JSON.stringify(rows);
+ const social=rows.find(row=>row.setting_key==='social_links')?.setting_value||{};
+ const socialForm=$('#socialLinksForm');
+ if(socialForm)for(const field of ['facebook','instagram','linkedin','youtube','tiktok','whatsapp'])socialForm.elements[field].value=typeof social[field]==='string'?social[field]:'';
  renderSiteSettings(rows);
 }
 function renderSiteSettings(rows){
@@ -738,6 +741,28 @@ $('#siteSettingsSearch')?.addEventListener('input',()=>{
 });
 $('#cancelSiteSetting')?.addEventListener('click',()=>$('#siteSettingForm')?.reset());
 $('#reloadSiteSettings')?.addEventListener('click',loadSiteSettings);
+
+$('#socialLinksForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,status=$('#socialLinksStatus'),button=form.querySelector('button[type="submit"]');
+ const links={};
+ for(const field of ['facebook','instagram','linkedin','youtube','tiktok','whatsapp']){
+  const value=String(form.elements[field].value||'').trim();
+  if(!value){links[field]='';continue}
+  try{const url=new URL(value);if(url.protocol!=='https:')throw new Error();links[field]=url.href}
+  catch{status.textContent='Lien invalide pour '+field+'. Utilisez une adresse HTTPS complète.';form.elements[field].focus();return}
+ }
+ button.disabled=true;button.textContent='Enregistrement…';status.textContent='Sauvegarde en cours…';
+ try{
+  const {error}=await db.from('site_settings').upsert({setting_key:'social_links',setting_value:links,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+  if(error)throw error;
+  status.textContent='Réseaux sociaux enregistrés. Le site public affichera uniquement les liens renseignés.';
+  toast('Réseaux sociaux mis à jour.');
+  await loadSiteSettings();
+ }catch(error){status.textContent='Erreur : '+error.message;toast('Échec de l’enregistrement des réseaux sociaux.')}
+ finally{button.disabled=false;button.textContent='Enregistrer les réseaux sociaux'}
+});
+
 $('#settingsPasswordForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,msg=$('#settingsPasswordMessage');
  const password=form.elements.password.value,confirmation=form.elements.confirmPassword.value;
