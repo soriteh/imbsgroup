@@ -517,11 +517,64 @@ $('#reloadArticles')?.addEventListener('click',async()=>{
  finally{button.disabled=false;button.textContent=original}
 });
 $('#reloadLogs')?.addEventListener('click',loadLogs);
-async function loadLogs(){
- const box=$('#logsList');if(!box)return;const {data,error}=await db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(100);
- if(error){box.textContent=error.message;return}
- box.innerHTML=(data||[]).map(x=>'<div class="border-b py-3 text-sm"><div class="flex justify-between gap-3"><b>'+esc(x.action)+'</b><span class="text-xs text-slate-400">'+new Date(x.created_at).toLocaleString('fr-FR')+'</span></div><p class="text-slate-500">'+esc(x.entity_type||'')+' '+esc(x.entity_id||'')+'</p><pre class="text-xs whitespace-pre-wrap text-slate-500 mt-1">'+esc(JSON.stringify(x.details||{}))+'</pre></div>').join('')||'<p class="text-slate-500">Aucune activité enregistrée.</p>';
+let activityLogRows=[];
+let activityLogPage=0;
+const activityLogPageSize=30;
+function renderLogs(){
+ const box=$('#logsList');if(!box)return;
+ const query=String($('#logsSearch')?.value||'').trim().toLocaleLowerCase('fr');
+ const action=$('#logsActionFilter')?.value||'all';
+ const from=$('#logsDateFrom')?.value||'',to=$('#logsDateTo')?.value||'';
+ const rows=activityLogRows.filter(x=>{
+  const hay=[x.action,x.entity_type,x.entity_id,x.actor_name,x.actor_id,JSON.stringify(x.details||{})].join(' ').toLocaleLowerCase('fr');
+  const day=String(x.created_at||'').slice(0,10);
+  return (!query||hay.includes(query))&&(action==='all'||x.action===action)&&(!from||day>=from)&&(!to||day<=to);
+ });
+ const pages=Math.max(1,Math.ceil(rows.length/activityLogPageSize));
+ activityLogPage=Math.min(activityLogPage,pages-1);
+ const pageRows=rows.slice(activityLogPage*activityLogPageSize,(activityLogPage+1)*activityLogPageSize);
+ const set=(id,value)=>{const el=$('#'+id);if(el)el.textContent=value};
+ set('logsTotalCount',activityLogRows.length);
+ set('logsCreateCount',activityLogRows.filter(x=>/insert|create|invite/i.test(x.action)).length);
+ set('logsUpdateCount',activityLogRows.filter(x=>/update/i.test(x.action)).length);
+ set('logsDeleteCount',activityLogRows.filter(x=>/delete/i.test(x.action)).length);
+ set('logsResultCount',rows.length+' résultat(s) · page '+(activityLogPage+1)+' / '+pages);
+ const actionLabel=a=>({record_insert:'Création',record_update:'Modification',record_delete:'Suppression',admin_user_invited:'Invitation',admin_user_deleted:'Suppression utilisateur',admin_user_updated:'Modification utilisateur'}[a]||String(a||'Action').replace(/_/g,' '));
+ box.innerHTML=pageRows.map(x=>{
+  const date=x.created_at?new Date(x.created_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'Date inconnue';
+  const detail=JSON.stringify(x.details||{},null,2);
+  return '<article class="activity-log-row"><div class="activity-log-icon"><i data-lucide="'+(/delete/i.test(x.action)?'trash-2':/update/i.test(x.action)?'pencil':/insert|invite|create/i.test(x.action)?'plus-circle':'activity')+'"></i></div><div class="activity-log-main"><div class="activity-log-top"><b>'+esc(actionLabel(x.action))+'</b><time>'+esc(date)+'</time></div><p>'+esc(x.entity_type||'Administration')+(x.entity_id?' · '+esc(x.entity_id):'')+'</p><div class="activity-log-meta"><span><i data-lucide="user"></i>'+esc(x.actor_name|| (x.actor_id?String(x.actor_id).slice(0,8)+'…':'Système'))+'</span><span><i data-lucide="shield-check"></i>'+esc(x.severity||'info')+'</span></div><details><summary>Consulter les détails</summary><pre>'+esc(detail)+'</pre></details></div></article>';
+ }).join('')||'<div class="activity-log-empty"><i data-lucide="inbox"></i><b>Aucune activité trouvée</b><span>Modifiez les filtres ou actualisez le journal.</span></div>';
+ const prev=$('#logsPrev'),next=$('#logsNext');if(prev)prev.disabled=activityLogPage===0;if(next)next.disabled=activityLogPage>=pages-1;
+ if(window.lucide)lucide.createIcons();
 }
+async function loadLogs(){
+ const box=$('#logsList');if(!box)return;box.innerHTML='<p class="text-sm text-slate-400 p-5">Chargement du journal…</p>';
+ const {data,error}=await db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(500);
+ if(error){box.innerHTML='<p class="text-sm text-red-600 p-5">Impossible de charger le journal : '+esc(error.message)+'</p>';return}
+ activityLogRows=data||[];
+ const ids=[...new Set(activityLogRows.map(x=>x.actor_id).filter(Boolean))];
+ if(ids.length){
+  const {data:profiles}=await db.from('profiles').select('id,full_name').in('id',ids);
+  const names=new Map((profiles||[]).map(p=>[p.id,p.full_name]));
+  activityLogRows=activityLogRows.map(x=>({...x,actor_name:names.get(x.actor_id)||''}));
+ }
+ const select=$('#logsActionFilter');
+ if(select){const current=select.value;const options=[...new Set(activityLogRows.map(x=>x.action).filter(Boolean))].sort();select.innerHTML='<option value="all">Toutes les actions</option>'+options.map(x=>'<option value="'+esc(x)+'">'+esc(x.replace(/_/g,' '))+'</option>').join('');select.value=options.includes(current)?current:'all'}
+ activityLogPage=0;renderLogs();
+}
+$('#logsSearch')?.addEventListener('input',()=>{activityLogPage=0;renderLogs()});
+$('#logsActionFilter')?.addEventListener('change',()=>{activityLogPage=0;renderLogs()});
+$('#logsDateFrom')?.addEventListener('change',()=>{activityLogPage=0;renderLogs()});
+$('#logsDateTo')?.addEventListener('change',()=>{activityLogPage=0;renderLogs()});
+$('#logsPrev')?.addEventListener('click',()=>{activityLogPage=Math.max(0,activityLogPage-1);renderLogs()});
+$('#logsNext')?.addEventListener('click',()=>{activityLogPage++;renderLogs()});
+$('#logsResetFilters')?.addEventListener('click',()=>{['logsSearch','logsDateFrom','logsDateTo'].forEach(id=>{const el=$('#'+id);if(el)el.value=''});if($('#logsActionFilter'))$('#logsActionFilter').value='all';activityLogPage=0;renderLogs()});
+$('#logsExport')?.addEventListener('click',()=>{
+ const fields=['Date','Utilisateur','Action','Module','Identifiant','Adresse IP','Navigateur','Détails'];
+ const csv=[fields,...activityLogRows.map(x=>[x.created_at,x.actor_name||x.actor_id,x.action,x.entity_type,x.entity_id,x.ip_address,x.user_agent,JSON.stringify(x.details||{})])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='imbs-journal-activite.csv';a.click();URL.revokeObjectURL(url);
+});
 
 /* Gestion des utilisateurs : opérations privilégiées via Edge Function */
 async function callUserManagement(payload){
