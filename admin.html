@@ -458,6 +458,28 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
 @keyframes imbsModalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.imbs-confirm-modal{padding:24px 18px;border-radius:18px}.imbs-confirm-actions{flex-direction:column-reverse}.imbs-confirm-actions button{width:100%}}
 @media(prefers-reduced-motion:reduce){.imbs-confirm-overlay,.imbs-confirm-modal{animation:none}}
+
+/* Journal d’activité IMBS */
+.activity-log-page{padding:26px;background:#f7f9fc;border:1px solid #e8edf3;border-radius:18px}
+.activity-log-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}
+.activity-log-eyebrow{font-size:10px;font-weight:850;letter-spacing:.16em;color:#b18a45}
+.activity-log-heading h2{margin:5px 0 4px;font-size:25px;font-weight:850;color:#102a43}.activity-log-heading p{font-size:12px;color:#8291a1}
+.activity-log-actions{display:flex;gap:9px;flex-wrap:wrap}.activity-log-actions button{display:flex;align-items:center;gap:7px}.activity-log-actions svg{width:15px;height:15px}
+.activity-log-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.activity-log-stats article{padding:16px 17px;border:1px solid #e8edf3;border-radius:13px;background:#fff}
+.activity-log-stats span{display:block;font-size:11px;color:#7b8b9b}.activity-log-stats b{display:block;margin-top:6px;font-size:25px;color:#102a43}
+.activity-log-filter{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px;border:1px solid #e8edf3;border-radius:13px;background:#fff}
+.activity-log-search{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:200px;height:39px;padding:0 11px;border:1px solid #dfe7ee;border-radius:9px}.activity-log-search svg{width:15px;color:#8a9aaa;flex:none}.activity-log-search input{width:100%;border:0;outline:0;font-size:11px}
+.activity-log-filter select,.activity-log-date input{height:39px;min-width:145px;padding:0 9px;border:1px solid #dfe7ee;border-radius:9px;background:#fff;font-size:11px;color:#405970}.activity-log-date{display:flex;align-items:center;gap:6px;font-size:10px;color:#718397}.activity-log-date input{min-width:130px}
+.activity-log-list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 10px}.activity-log-list-head b{font-size:13px;color:#1d3852}.activity-log-list-head span{font-size:10px;color:#8291a1}
+.activity-log-list{overflow:hidden;border:1px solid #e8edf3;border-radius:13px;background:#fff}.activity-log-row{display:flex;gap:13px;padding:16px;border-bottom:1px solid #edf1f5}.activity-log-row:last-child{border-bottom:0}
+.activity-log-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:#f0f4f8;color:#315c7c}.activity-log-icon svg{width:17px;height:17px}
+.activity-log-main{flex:1;min-width:0}.activity-log-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.activity-log-top b{font-size:12px;color:#203b55;text-transform:capitalize}.activity-log-top time{font-size:10px;color:#8a99a8;white-space:nowrap}
+.activity-log-main>p{margin-top:4px;font-size:10px;color:#73869a;overflow-wrap:anywhere}.activity-log-meta{display:flex;gap:15px;flex-wrap:wrap;margin-top:8px}.activity-log-meta span{display:flex;align-items:center;gap:5px;font-size:10px;color:#8191a1}.activity-log-meta svg{width:12px;height:12px}
+.activity-log-main details{margin-top:9px}.activity-log-main summary{width:max-content;cursor:pointer;font-size:10px;font-weight:700;color:#946f32}.activity-log-main pre{max-height:220px;overflow:auto;margin-top:8px;padding:11px;border-radius:8px;background:#f6f8fa;color:#53677a;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.activity-log-empty{display:flex;align-items:center;flex-direction:column;gap:7px;padding:42px 16px;color:#8291a1;text-align:center}.activity-log-empty svg{width:25px;height:25px}.activity-log-empty b{font-size:12px;color:#405970}.activity-log-empty span{font-size:10px}
+.activity-log-pagination{display:flex;justify-content:flex-end;gap:8px;margin-top:13px}.activity-log-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:760px){.activity-log-page{padding:16px}.activity-log-heading{align-items:flex-start;flex-direction:column}.activity-log-heading h2{font-size:21px}.activity-log-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-log-filter>*{flex:1 1 100%}.activity-log-search{flex-basis:100%}.activity-log-filter select,.activity-log-date input{width:100%}.activity-log-date{justify-content:space-between}.activity-log-date input{max-width:70%}.activity-log-top{align-items:flex-start;flex-direction:column;gap:4px}}
+
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="pageLoadingCover" role="status" aria-live="polite" aria-label="Chargement de l’administration IMBS GROUP"><div class="loading-panel"><div class="loading-eyebrow"><span></span> ESPACE ADMINISTRATEUR</div><div class="loading-brand"><span class="loading-orbit loading-orbit-one"></span><span class="loading-orbit loading-orbit-two"></span><div class="loading-logo-plate"><img src="assets/imbs-logo.svg" alt="IMBS GROUP"></div></div><p class="loading-title">IMBS <strong>GROUP</strong></p><small class="loading-subtitle">Votre espace de gestion se prépare</small><div class="loading-progress"><span></span></div><small class="loading-caption">Chargement sécurisé en cours</small></div></div>
@@ -656,4 +678,4 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
  </section>
 </div>
 <div id="toast" class="toast hidden-view"></div>
-<script type="module" src="assets/admin.js?v=20261206-alert-modal-1"></script></body></html>
+<script type="module" src="assets/admin.js?v=20261209-activity-log-1"></script></body></html>
