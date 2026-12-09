@@ -552,6 +552,7 @@ function renderLogs(){
 // Consultation détaillée d'une entrée du journal
 function closeActivityDetail(){const modal=$('#activityDetailModal');if(modal){modal.remove();document.body.classList.remove('activity-detail-open')}}
 function openActivityDetail(log){
+ const actionLabel=a=>({record_insert:'Création',record_update:'Modification',record_delete:'Suppression',admin_user_invited:'Invitation',admin_user_deleted:'Suppression utilisateur',admin_user_updated:'Modification utilisateur'}[a]||String(a||'Action').replace(/_/g,' '));
  closeActivityDetail();
  const date=log.created_at?new Date(log.created_at).toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'medium'}):'Date inconnue';
  const details=log.details&&typeof log.details==='object'?log.details:{};
