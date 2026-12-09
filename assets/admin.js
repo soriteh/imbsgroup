@@ -543,11 +543,45 @@ function renderLogs(){
  box.innerHTML=pageRows.map(x=>{
   const date=x.created_at?new Date(x.created_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'Date inconnue';
   const detail=JSON.stringify(x.details||{},null,2);
-  return '<article class="activity-log-row"><div class="activity-log-icon"><i data-lucide="'+(/delete/i.test(x.action)?'trash-2':/update/i.test(x.action)?'pencil':/insert|invite|create/i.test(x.action)?'plus-circle':'activity')+'"></i></div><div class="activity-log-main"><div class="activity-log-top"><b>'+esc(actionLabel(x.action))+'</b><time>'+esc(date)+'</time></div><p>'+esc(x.entity_type||'Administration')+(x.entity_id?' · '+esc(x.entity_id):'')+'</p><div class="activity-log-meta"><span><i data-lucide="user"></i>'+esc(x.actor_name|| (x.actor_id?String(x.actor_id).slice(0,8)+'…':'Système'))+'</span><span><i data-lucide="shield-check"></i>'+esc(x.severity||'info')+'</span></div><details><summary>Consulter les détails</summary><pre>'+esc(detail)+'</pre></details></div></article>';
+  return '<article class="activity-log-row"><div class="activity-log-icon"><i data-lucide="'+(/delete/i.test(x.action)?'trash-2':/update/i.test(x.action)?'pencil':/insert|invite|create/i.test(x.action)?'plus-circle':'activity')+'"></i></div><div class="activity-log-main"><div class="activity-log-top"><b>'+esc(actionLabel(x.action))+'</b><time>'+esc(date)+'</time></div><p>'+esc(x.entity_type||'Administration')+(x.entity_id?' · '+esc(x.entity_id):'')+'</p><div class="activity-log-meta"><span><i data-lucide="user"></i>'+esc(x.actor_name|| (x.actor_id?String(x.actor_id).slice(0,8)+'…':'Système'))+'</span><span><i data-lucide="shield-check"></i>'+esc(x.severity||'info')+'</span></div><button type="button" class="activity-log-detail-btn" data-log-detail="'+esc(x.id)+'"><i data-lucide="file-search"></i>Consulter les détails</button></div></article>';
  }).join('')||'<div class="activity-log-empty"><i data-lucide="inbox"></i><b>Aucune activité trouvée</b><span>Modifiez les filtres ou actualisez le journal.</span></div>';
  const prev=$('#logsPrev'),next=$('#logsNext');if(prev)prev.disabled=activityLogPage===0;if(next)next.disabled=activityLogPage>=pages-1;
  if(window.lucide)lucide.createIcons();
 }
+
+// Consultation détaillée d'une entrée du journal
+function closeActivityDetail(){const modal=$('#activityDetailModal');if(modal){modal.remove();document.body.classList.remove('activity-detail-open')}}
+function openActivityDetail(log){
+ closeActivityDetail();
+ const date=log.created_at?new Date(log.created_at).toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'medium'}):'Date inconnue';
+ const details=log.details&&typeof log.details==='object'?log.details:{};
+ const entries=Object.entries(details);
+ const fieldLabels={role:'Rôle',email:'Adresse e-mail',invited_by:'Invité par',source:'Origine',table:'Table',old:'Ancienne valeur',new:'Nouvelle valeur',old_values:'Anciennes valeurs',new_values:'Nouvelles valeurs'};
+ const cards=entries.length?entries.map(([key,value])=>{
+  const val=typeof value==='object'&&value!==null?JSON.stringify(value,null,2):String(value??'—');
+  return '<div class="activity-detail-field"><span>'+esc(fieldLabels[key]||key.replace(/_/g,' '))+'</span><strong>'+esc(val)+'</strong></div>';
+ }).join(''):'<div class="activity-detail-empty">Aucune information complémentaire n’a été enregistrée pour cette opération.</div>';
+ const raw=JSON.stringify(details,null,2);
+ const modal=document.createElement('div');modal.id='activityDetailModal';modal.className='activity-detail-overlay';
+ modal.innerHTML='<section class="activity-detail-modal" role="dialog" aria-modal="true" aria-labelledby="activityDetailTitle"><header class="activity-detail-header"><div><span class="activity-detail-kicker">TRAÇABILITÉ · IMBS GROUP</span><h2 id="activityDetailTitle">'+esc(actionLabel(log.action))+'</h2><p>Informations détaillées sur cette opération</p></div><button type="button" class="activity-detail-close" aria-label="Fermer" data-detail-close><i data-lucide="x"></i></button></header><div class="activity-detail-summary"><div><span>Acteur</span><b>'+esc(log.actor_name||(log.actor_id?String(log.actor_id).slice(0,8)+'…':'Système'))+'</b></div><div><span>Date et heure</span><b>'+esc(date)+'</b></div><div><span>Module</span><b>'+esc(log.entity_type||'Administration')+'</b></div><div><span>Identifiant de l’élément</span><b>'+esc(log.entity_id||'Non renseigné')+'</b></div><div><span>Niveau</span><b class="activity-detail-severity">'+esc(log.severity||'info')+'</b></div><div><span>Identifiant de journal</span><b>'+esc(log.id||'—')+'</b></div></div><div class="activity-detail-body"><div class="activity-detail-section-title"><i data-lucide="list-checks"></i><h3>Données enregistrées</h3></div><div class="activity-detail-fields">'+cards+'</div><details class="activity-detail-raw"><summary>Afficher les données techniques (JSON)</summary><pre>'+esc(raw)+'</pre></details></div><footer class="activity-detail-footer"><button type="button" class="activity-detail-copy" data-detail-copy><i data-lucide="copy"></i>Copier les détails</button><button type="button" class="activity-detail-done" data-detail-close>Fermer</button></footer></section>';
+ document.body.appendChild(modal);document.body.classList.add('activity-detail-open');if(window.lucide)lucide.createIcons();
+ modal.querySelector('[data-detail-close]')?.focus();
+ modal.addEventListener('click',async e=>{
+  if(e.target===modal||e.target.closest('[data-detail-close]')){closeActivityDetail();return}
+  if(e.target.closest('[data-detail-copy]')){
+   const textContent='Action: '+actionLabel(log.action)+'\nActeur: '+(log.actor_name||log.actor_id||'Système')+'\nDate: '+date+'\nModule: '+(log.entity_type||'Administration')+'\nÉlément: '+(log.entity_id||'—')+'\nDétails:\n'+raw;
+   const btn=e.target.closest('[data-detail-copy]');
+   try{await navigator.clipboard.writeText(textContent);btn.innerHTML='<i data-lucide="check"></i>Copié';if(window.lucide)lucide.createIcons()}
+   catch(_){toast('Copie impossible depuis ce navigateur')}
+  }
+ });
+}
+$('#logsList')?.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-log-detail]');if(!btn)return;
+ const log=activityLogRows.find(row=>String(row.id)===btn.dataset.logDetail);if(log)openActivityDetail(log);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#activityDetailModal'))closeActivityDetail()});
+
 async function loadLogs(){
  const box=$('#logsList');if(!box)return;box.innerHTML='<p class="text-sm text-slate-400 p-5">Chargement du journal…</p>';
  const {data,error}=await db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(500);
