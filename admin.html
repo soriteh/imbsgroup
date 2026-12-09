@@ -480,6 +480,46 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
 .activity-log-pagination{display:flex;justify-content:flex-end;gap:8px;margin-top:13px}.activity-log-pagination button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:760px){.activity-log-page{padding:16px}.activity-log-heading{align-items:flex-start;flex-direction:column}.activity-log-heading h2{font-size:21px}.activity-log-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-log-filter>*{flex:1 1 100%}.activity-log-search{flex-basis:100%}.activity-log-filter select,.activity-log-date input{width:100%}.activity-log-date{justify-content:space-between}.activity-log-date input{max-width:70%}.activity-log-top{align-items:flex-start;flex-direction:column;gap:4px}}
 
+
+/* Fenêtre de consultation détaillée du journal */
+.activity-log-detail-btn{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:8px 11px;border:1px solid #e7d8b7;border-radius:9px;background:#fffaf0;color:#8a682e;font-size:11px;font-weight:800;transition:all .2s}
+.activity-log-detail-btn:hover{background:#f5ecd9;border-color:#d6bd8c;transform:translateY(-1px)}
+.activity-log-detail-btn svg{width:14px;height:14px}
+.activity-detail-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(7,24,42,.62);backdrop-filter:blur(7px);animation:activityDetailFade .2s ease}
+.activity-detail-modal{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;border:1px solid rgba(255,255,255,.6);border-radius:20px;background:#fff;box-shadow:0 28px 90px rgba(4,20,38,.32);animation:activityDetailUp .24s ease}
+.activity-detail-header{display:flex;justify-content:space-between;gap:16px;padding:24px 26px 20px;background:linear-gradient(120deg,#f7f9fc,#fff);border-bottom:1px solid #e9eef3}
+.activity-detail-kicker{font-size:9px;font-weight:900;letter-spacing:.17em;color:#b18a45}
+.activity-detail-header h2{margin-top:7px;font-size:22px;font-weight:850;color:#102a43}
+.activity-detail-header p{margin-top:4px;font-size:12px;color:#718397}
+.activity-detail-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #e2e8ef;border-radius:10px;background:#fff;color:#52677d}
+.activity-detail-close svg{width:17px;height:17px}
+.activity-detail-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:8px 26px;background:#fbfcfd;border-bottom:1px solid #edf1f5}
+.activity-detail-summary>div{padding:12px 8px;border-bottom:1px solid #edf1f5;min-width:0}
+.activity-detail-summary span,.activity-detail-field span{display:block;margin-bottom:5px;color:#8392a1;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.activity-detail-summary b{display:block;color:#263f56;font-size:12px;overflow-wrap:anywhere}
+.activity-detail-severity{color:#8a682e!important}
+.activity-detail-body{padding:22px 26px}
+.activity-detail-section-title{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.activity-detail-section-title svg{width:17px;height:17px;color:#b18a45}
+.activity-detail-section-title h3{font-size:13px;font-weight:850;color:#203b55}
+.activity-detail-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.activity-detail-field{min-width:0;padding:13px;border:1px solid #e8edf3;border-radius:11px;background:#fff}
+.activity-detail-field strong{display:block;color:#314a60;font-size:12px;font-weight:650;white-space:pre-wrap;overflow-wrap:anywhere}
+.activity-detail-empty{grid-column:1/-1;padding:18px;border:1px dashed #d9e2eb;border-radius:11px;color:#8291a1;font-size:12px;text-align:center}
+.activity-detail-raw{margin-top:16px;border:1px solid #e8edf3;border-radius:10px;padding:12px}
+.activity-detail-raw summary{cursor:pointer;color:#52677d;font-size:11px;font-weight:750}
+.activity-detail-raw pre{max-height:230px;overflow:auto;margin-top:10px;padding:12px;border-radius:8px;background:#f5f7fa;color:#52677d;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.activity-detail-footer{display:flex;justify-content:flex-end;gap:9px;padding:15px 26px;border-top:1px solid #edf1f5;background:#fbfcfd}
+.activity-detail-footer button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border-radius:9px;font-size:11px;font-weight:800}
+.activity-detail-footer svg{width:14px;height:14px}
+.activity-detail-copy{border:1px solid #dce5ed;background:#fff;color:#36536d}
+.activity-detail-done{background:#0b5d91;color:#fff}
+body.activity-detail-open{overflow:hidden}
+@keyframes activityDetailFade{from{opacity:0}to{opacity:1}}
+@keyframes activityDetailUp{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.activity-detail-overlay{padding:10px}.activity-detail-modal{max-height:94vh;border-radius:16px}.activity-detail-header{padding:20px 18px 16px}.activity-detail-summary{padding:6px 18px}.activity-detail-body{padding:18px}.activity-detail-footer{padding:13px 18px}.activity-detail-fields{grid-template-columns:1fr}.activity-detail-header h2{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.activity-detail-overlay,.activity-detail-modal{animation:none}}
+
 </style></head>
 <body class="bg-slate-100 text-slate-800">
 <div id="pageLoadingCover" role="status" aria-live="polite" aria-label="Chargement de l’administration IMBS GROUP"><div class="loading-panel"><div class="loading-eyebrow"><span></span> ESPACE ADMINISTRATEUR</div><div class="loading-brand"><span class="loading-orbit loading-orbit-one"></span><span class="loading-orbit loading-orbit-two"></span><div class="loading-logo-plate"><img src="assets/imbs-logo.svg" alt="IMBS GROUP"></div></div><p class="loading-title">IMBS <strong>GROUP</strong></p><small class="loading-subtitle">Votre espace de gestion se prépare</small><div class="loading-progress"><span></span></div><small class="loading-caption">Chargement sécurisé en cours</small></div></div>
@@ -678,4 +718,4 @@ main>div.max-w-7xl{max-width:1580px!important;padding:30px clamp(20px,3vw,42px)!
  </section>
 </div>
 <div id="toast" class="toast hidden-view"></div>
-<script type="module" src="assets/admin.js?v=20261209-activity-log-1"></script></body></html>
+<script type="module" src="assets/admin.js?v=20261209-activity-detail-1"></script></body></html>
