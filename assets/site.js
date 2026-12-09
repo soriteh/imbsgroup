@@ -99,4 +99,25 @@ async function loadHomepageContent(){
  if(contactGroups[2]&&c.emails){const box=contactGroups[2].querySelector('div.mt-1');if(box)box.innerHTML=String(c.emails).split(/\r?\n/).filter(Boolean).map(m=>'<p><a href="mailto:'+clean(m)+'">'+clean(m)+'</a></p>').join('')}
  setText('footer .text-xs.text-slate-400.mt-1',c.footer_slogan);
 }
+
+/* Liens des réseaux sociaux administrés depuis le tableau de bord */
+async function loadSocialLinks(){
+ const footer=document.querySelector('footer .max-w-7xl');
+ if(!footer)return;
+ let holder=footer.querySelector('#imbsSocialLinks');
+ if(!holder){holder=document.createElement('div');holder.id='imbsSocialLinks';holder.className='flex flex-wrap items-center gap-2';const nav=footer.children[1];if(nav)nav.insertAdjacentElement('afterend',holder);else footer.append(holder)}
+ try{
+  const {data,error}=await supabase.from('site_settings').select('setting_value').eq('setting_key','social_links').maybeSingle();
+  if(error)throw error;
+  const links=data?.setting_value||{};
+  const platforms=[['facebook','Facebook','f'],['instagram','Instagram','ig'],['linkedin','LinkedIn','in'],['youtube','YouTube','▶'],['tiktok','TikTok','♪'],['whatsapp','WhatsApp','wa']];
+  const items=platforms.filter(([key])=>typeof links[key]==='string'&&links[key].trim()).map(([key,label,mark])=>{
+   try{const url=new URL(links[key]);if(url.protocol!=='https:')return '';return '<a href="'+url.href.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer" aria-label="'+label+'" title="'+label+'" class="w-9 h-9 rounded-full border border-white/20 text-white hover:bg-white/15 flex items-center justify-center text-xs font-bold transition">'+mark+'</a>'}catch{return ''}
+  }).join('');
+  holder.innerHTML=items;
+  holder.classList.toggle('hidden',!items);
+ }catch(error){console.warn('Chargement des réseaux sociaux IMBS:',error);holder.classList.add('hidden')}
+}
+loadSocialLinks();
+
 loadHomepageContent();
