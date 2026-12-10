@@ -24,7 +24,27 @@ form?.addEventListener('submit',async e=>{
   if(button){button.disabled=false;button.innerHTML=original}
  }
 });
-async function showProjects(){const root=document.getElementById('publicProjects');if(!root)return;const {data,error}=await supabase.from('site_projects').select('title,category,description,image_url,location').eq('published',true).order('created_at',{ascending:false}).limit(9);if(error){root.innerHTML='<p class="text-slate-500">Les réalisations seront bientôt disponibles.</p>';return}if(!data?.length){root.innerHTML='<p class="text-slate-500">Nos réalisations seront publiées prochainement.</p>';return}root.innerHTML=data.map(p=>'<article class="border border-slate-200 rounded-sm overflow-hidden shadow-sm"><img src="'+clean(p.image_url||'https://placehold.co/800x500?text=IMBS+GROUP')+'" alt="'+clean(p.title)+'" loading="lazy" class="w-full h-56 object-cover"><div class="p-6"><p class="text-xs font-bold uppercase tracking-widest text-imbs-blue">'+clean(p.category||'Projet IMBS GROUP')+'</p><h3 class="text-xl font-extrabold text-imbs-navy mt-2">'+clean(p.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(p.description||'')+'</p>'+(p.location?'<p class="text-xs text-slate-500 mt-4">📍 '+clean(p.location)+'</p>':'')+'</div></article>').join('')}
+let publicProjectRows=[];
+let visibleProjectCount=6;
+function renderPublicProjects(){
+ const root=document.getElementById('publicProjects');if(!root)return;
+ const visible=publicProjectRows.slice(0,visibleProjectCount);
+ root.innerHTML=visible.map((p,index)=>'<article class="service-card reveal visible border border-slate-200 rounded-sm overflow-hidden shadow-sm" style="transition-delay:'+((index%3)*80)+'ms"><img src="'+clean(p.image_url||'https://placehold.co/800x500?text=IMBS+GROUP')+'" alt="'+clean(p.title)+'" loading="lazy" class="w-full h-56 object-cover"><div class="p-6"><p class="text-xs font-bold uppercase tracking-widest text-imbs-blue">'+clean(p.category||'Projet IMBS GROUP')+'</p><h3 class="text-xl font-extrabold text-imbs-navy mt-2">'+clean(p.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(p.description||'')+'</p>'+(p.location?'<p class="text-xs text-slate-500 mt-4">📍 '+clean(p.location)+'</p>':'')+'</div></article>').join('');
+ let controls=document.getElementById('projectsLoadMore');
+ if(!controls){controls=document.createElement('div');controls.id='projectsLoadMore';controls.className='mt-10 text-center';root.insertAdjacentElement('afterend',controls)}
+ const remaining=publicProjectRows.length-visible.length;
+ controls.innerHTML=remaining>0?'<button type="button" id="loadMoreProjects" class="inline-flex items-center gap-3 bg-imbs-navy hover:bg-imbs-blue text-white px-7 py-4 font-bold transition">Voir plus de réalisations <span aria-hidden="true">↓</span></button><p class="mt-3 text-xs text-slate-500">'+visible.length+' projet(s) affiché(s) sur '+publicProjectRows.length+'</p>':'<p class="text-xs text-slate-500">'+publicProjectRows.length+' réalisation(s) au total</p>';
+ document.getElementById('loadMoreProjects')?.addEventListener('click',()=>{visibleProjectCount+=6;renderPublicProjects()});
+}
+async function showProjects(){
+ const root=document.getElementById('publicProjects');if(!root)return;
+ const {data,error}=await supabase.from('site_projects').select('title,category,description,image_url,location,created_at').eq('published',true).order('created_at',{ascending:false});
+ if(error){root.innerHTML='<p class="text-slate-500">Les réalisations seront bientôt disponibles.</p>';return}
+ publicProjectRows=data||[];
+ if(!publicProjectRows.length){root.innerHTML='<p class="text-slate-500">Nos réalisations seront publiées prochainement.</p>';return}
+ visibleProjectCount=6;renderPublicProjects();
+}
+showProjects();
 showProjects();
 async function showNews(){
  const root=document.getElementById('publicNews');if(!root)return;
