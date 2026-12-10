@@ -13,7 +13,7 @@ async function init(){
  if(error||!data){status.textContent='Cette publication est introuvable ou n’est plus disponible.';title.textContent='Article introuvable';document.title='Article introuvable | IMBS Group SARL';return}
  const summary=(data.excerpt||textFromHtml(data.body).slice(0,155)||'Actualité d’IMBS Group SARL en Guinée.').slice(0,160);
  const canonical=base+'article.html?slug='+encodeURIComponent(data.slug);
- title.textContent=data.title;body.innerHTML=data.body||'';date.textContent=data.published_at?new Date(data.published_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}):'';
+ title.textContent=data.title;body.replaceChildren(safeArticleFragment(data.body||''));date.textContent=data.published_at?new Date(data.published_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}):'';
  const photo=safeUrl(data.cover_image_url);if(photo){image.src=photo;image.alt=data.title;image.classList.remove('hidden')}
  document.title=data.title+' | IMBS Group SARL';
  const absoluteImage=photo||base+'assets/imbs-logo.svg';
