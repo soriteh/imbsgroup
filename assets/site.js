@@ -29,7 +29,7 @@ let visibleProjectCount=6;
 function renderPublicProjects(){
  const root=document.getElementById('publicProjects');if(!root)return;
  const visible=publicProjectRows.slice(0,visibleProjectCount);
- root.innerHTML=visible.map((p,index)=>'<article class="service-card reveal visible border border-slate-200 rounded-sm overflow-hidden shadow-sm" style="transition-delay:'+((index%3)*80)+'ms"><img src="'+clean(p.image_url||'https://placehold.co/800x500?text=IMBS+GROUP')+'" alt="'+clean(p.title)+'" loading="lazy" class="w-full h-56 object-cover"><div class="p-6"><p class="text-xs font-bold uppercase tracking-widest text-imbs-blue">'+clean(p.category||'Projet IMBS GROUP')+'</p><h3 class="text-xl font-extrabold text-imbs-navy mt-2">'+clean(p.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(p.description||'')+'</p>'+(p.location?'<p class="text-xs text-slate-500 mt-4">📍 '+clean(p.location)+'</p>':'')+'</div></article>').join('');
+ root.innerHTML=visible.map((p,index)=>'<article class="service-card reveal visible border border-slate-200 rounded-sm overflow-hidden shadow-sm" style="transition-delay:'+((index%3)*80)+'ms"><img src="'+clean(p.image_url||'https://placehold.co/800x500?text=IMBS+GROUP')+'" alt="'+clean(p.title)+'" loading="lazy" class="w-full h-56 object-cover"><div class="p-6"><span class="inline-flex mb-3 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900">Projet de démonstration</span><p class="text-xs font-bold uppercase tracking-widest text-imbs-blue">'+clean(p.category||'Projet IMBS GROUP')+'</p><h3 class="text-xl font-extrabold text-imbs-navy mt-2">'+clean(p.title)+'</h3><p class="text-sm text-slate-600 leading-relaxed mt-3">'+clean(p.description||'')+'</p>'+(p.location?'<p class="text-xs text-slate-500 mt-4">📍 '+clean(p.location)+'</p>':'')+'</div></article>').join('');
  let controls=document.getElementById('projectsLoadMore');
  if(!controls){controls=document.createElement('div');controls.id='projectsLoadMore';controls.className='mt-10 text-center';root.insertAdjacentElement('afterend',controls)}
  const remaining=publicProjectRows.length-visible.length;
@@ -44,7 +44,6 @@ async function showProjects(){
  if(!publicProjectRows.length){root.innerHTML='<p class="text-slate-500">Nos réalisations seront publiées prochainement.</p>';return}
  visibleProjectCount=6;renderPublicProjects();
 }
-showProjects();
 showProjects();
 async function showNews(){
  const root=document.getElementById('publicNews');if(!root)return;
